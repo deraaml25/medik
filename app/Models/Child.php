@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+
+class Child extends Model
+{
+    protected $fillable = [
+        'user_id',
+        'nama_panggilan',
+        'tanggal_lahir',
+        'jenis_kelamin',
+        'alergi',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'tanggal_lahir' => 'date',
+            'alergi' => 'array',
+        ];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function measurements(): HasMany
+    {
+        return $this->hasMany(Measurement::class)->orderBy('tanggal', 'asc');
+    }
+
+    public function latestMeasurement(): HasOne
+    {
+        return $this->hasOne(Measurement::class)->latestOfMany('tanggal');
+    }
+
+    public function budget(): HasOne
+    {
+        return $this->hasOne(Budget::class);
+    }
+}

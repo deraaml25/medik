@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Budget;
+use App\Services\MenuHalamanService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
+
+class RecipeController extends Controller
+{
+    public function __construct(
+        protected MenuHalamanService $menuHalamanService
+    ) {}
+
+    public function index(Request $request): View
+    {
+        $rotasi = (int) $request->query('rotasi', 0);
+        $anggaranKustom = $request->has('anggaran') ? (int) $request->query('anggaran') : null;
+
+        $data = $this->menuHalamanService->siapkanDataMenu(Auth::user(), $rotasi, $anggaranKustom);
+
+        return view('resep.index', $data);
+    }
+
+    public function updateBudget(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'child_id' => ['required', 'exists:children,id'],
+            'nominal_harian' => ['required', 'numeric', 'min:0'],
+        ], [
+            'nominal_harian.required' => 'Anggaran harian wajib diisi.',
+            'nominal_harian.numeric' => 'Anggaran harian harus berupa angka.',
+            'nominal_harian.min' => 'Anggaran harian tidak boleh bernilai negatif.',
+        ]);
+
+        $child = Auth::user()->children()->findOrFail($request->child_id);
+
+        Budget::updateOrCreate(
+            ['child_id' => $child->id],
+            ['nominal_harian' => $request->nominal_harian]
+        );
+
+        return back()->with('success', 'Anggaran harian MP-ASI berhasil disimpan.');
+    }
+}
