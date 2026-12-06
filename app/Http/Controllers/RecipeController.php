@@ -30,18 +30,25 @@ class RecipeController extends Controller
         $request->validate([
             'child_id' => ['required', 'exists:children,id'],
             'nominal_harian' => ['required', 'numeric', 'min:0'],
+            'periode' => ['nullable', 'in:harian,mingguan'],
         ], [
-            'nominal_harian.required' => 'Anggaran harian wajib diisi.',
-            'nominal_harian.numeric' => 'Anggaran harian harus berupa angka.',
-            'nominal_harian.min' => 'Anggaran harian tidak boleh bernilai negatif.',
+            'nominal_harian.required' => 'Anggaran wajib diisi.',
+            'nominal_harian.numeric' => 'Anggaran harus berupa angka.',
+            'nominal_harian.min' => 'Anggaran tidak boleh bernilai negatif.',
         ]);
 
         $child = Auth::user()->children()->findOrFail($request->child_id);
+        $periode = $request->input('periode', 'harian');
+        $nominalHarian = $periode === 'mingguan'
+            ? (int) round(((float) $request->nominal_harian) / 7)
+            : (int) round((float) $request->nominal_harian);
 
         Budget::updateOrCreate(
             ['child_id' => $child->id],
-            ['nominal_harian' => $request->nominal_harian]
+            ['nominal_harian' => $nominalHarian]
         );
+
+        session(['anggaran_periode' => $periode]);
 
         return back()->with('success', 'Anggaran harian MP-ASI berhasil disimpan.');
     }

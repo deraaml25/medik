@@ -77,9 +77,20 @@
                     <form action="{{ route('anggaran.update') }}" method="POST">
                         @csrf
                         <input type="hidden" name="child_id" value="{{ $child->id }}">
-                        <label for="bd">Anggaran MPASI per hari (Rp)</label>
-                        <div style="display:flex;gap:.5rem;">
-                            <input id="bd" name="nominal_harian" type="number" step="100" min="0" value="{{ $dataResep['anggaran'] }}" style="margin:0;">
+                        @php
+                            $periodeAnggaran = session('anggaran_periode', 'harian');
+                            $isMingguan = $periodeAnggaran === 'mingguan';
+                            $nilaiInputAnggaran = $isMingguan ? $dataResep['anggaran'] * 7 : $dataResep['anggaran'];
+                            $nilaiMinTampil = $isMingguan ? $dataResep['anggaran_minimum'] * 7 : $dataResep['anggaran_minimum'];
+                            $satuanPeriode = $isMingguan ? 'per minggu' : 'per hari';
+                        @endphp
+                        <label for="bd">Anggaran MPASI (Rp)</label>
+                        <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+                            <select name="periode" aria-label="Periode anggaran" style="margin:0;width:auto;">
+                                <option value="harian" {{ ! $isMingguan ? 'selected' : '' }}>Per Hari</option>
+                                <option value="mingguan" {{ $isMingguan ? 'selected' : '' }}>Per Minggu</option>
+                            </select>
+                            <input id="bd" name="nominal_harian" type="number" step="100" min="0" value="{{ $nilaiInputAnggaran }}" style="margin:0;flex:1;min-width:120px;">
                             <button type="submit" class="btn sm">Ubah</button>
                         </div>
                     </form>
@@ -111,7 +122,7 @@
                     <div style="margin:.8rem 0;padding:.85rem 1rem;background:var(--s);border-radius:14px;">
                         <p style="margin:0;font-size:.95rem;">
                             <b>Total Nilai Porsi Menu: Rp {{ number_format($dataResep['total_biaya'], 0, ',', '.') }}</b> dari anggaran <b>Rp {{ number_format($dataResep['anggaran'], 0, ',', '.') }}</b>.
-                            <span style="color:var(--g);font-weight:700;">Ã¢Å“â€œ Menu masuk anggaran keluarga.</span>
+                            <span style="color:var(--g);font-weight:700;">&#10003; Menu masuk anggaran keluarga.</span>
                         </p>
                     </div>
                 @endif
@@ -221,7 +232,7 @@
                                     @if($s === 0)
                                         <div class="book-meta">
                                             <span>Rp {{ number_format($r['biaya'], 0, ',', '.') }} / porsi</span>
-                                            <span>Â± {{ number_format($r['gizi']['energi'] ?? 0, 0, ',', '.') }} kkal</span>
+                                            <span>&plusmn; {{ number_format($r['gizi']['energi'] ?? 0, 0, ',', '.') }} kkal</span>
                                             <span>{{ explode(':', $dataResep['tekstur'])[0] }}</span>
                                         </div>
                                     @endif
@@ -248,7 +259,7 @@
 
                                 @if($s === 0)
                                     <div style="margin-top:1rem;font-size:.82rem;color:var(--mu);">
-                                        Takaran porsi disesuaikan untuk usia {{ floor($usiaBulan) }} bulan (faktor {{ $dataResep['faktor_porsi'] }}Ã—).
+                                        Takaran porsi disesuaikan untuk usia {{ floor($usiaBulan) }} bulan (faktor {{ $dataResep['faktor_porsi'] }}&times;).
                                     </div>
                                 @endif
                             </div>
@@ -454,7 +465,7 @@
                                                 {{ $item['nama'] }}
                                                 <span class="shop-unit">{{ $item['saran_beli'] }}</span>
                                             </span>
-                                            <small class="shop-row-sub">Pakai {{ $item['total_gram'] }} g Ã‚Â· {{ $item['catatan_sisa'] }}</small>
+                                            <small class="shop-row-sub">Pakai {{ $item['total_gram'] }} g &middot; {{ $item['catatan_sisa'] }}</small>
                                         </span>
                                     </span>
                                     <span class="shop-price">Rp {{ number_format($item['estimasi_harga'], 0, ',', '.') }}</span>
@@ -530,11 +541,12 @@
                         </div>
                         <div>
                             <label>Kelompok Pangan WHO (pilih yang sesuai)</label>
-                            <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.25rem;">
+                            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.5rem .75rem;margin-top:.35rem;">
                                 @foreach(config('gizi.kelompok_who', []) as $kKey => $kLabel)
                                     @if($kKey !== 'asi')
-                                        <label style="font-size:.82rem;display:flex;align-items:center;gap:.25rem;">
-                                            <input type="checkbox" name="kelompok_manual[]" value="{{ $kKey }}"> {{ $kLabel }}
+                                        <label style="font-size:.84rem;display:flex;align-items:flex-start;gap:.45rem;font-weight:400;margin:0;cursor:pointer;">
+                                            <input type="checkbox" name="kelompok_manual[]" value="{{ $kKey }}" style="width:auto;margin:.2rem 0 0;flex-shrink:0;">
+                                            <span>{{ $kLabel }}</span>
                                         </label>
                                     @endif
                                 @endforeach
@@ -549,22 +561,14 @@
                 </details>
             </div>
 
-            @if($level !== 'merah' && !empty($rencanaMingguan['tersedia']))
+            @if($level !== 'merah' && !empty($rencanaMingguan['tersedia']) && !$dataResep['anggaran_terlalu_kecil'] && $dataResep['masuk_anggaran'])
                 <div id="panel7Hari" style="display:none;margin-top:1.25rem;">
                     <div class="card">
                         <h2>Rencana Menu 7 Hari</h2>
                         <p style="font-size:.9rem;color:var(--mu);">
                             Rata-rata skor keragaman: <strong>{{ $rencanaMingguan['rata_skor_keragaman'] }}/8</strong>
-                            Ã‚Â· Hari mencapai minimal 5 kelompok: <strong>{{ $rencanaMingguan['hari_mencapai_5_kelompok'] }} dari 7 hari</strong>.
+                            &middot; Hari mencapai minimal 5 kelompok: <strong>{{ $rencanaMingguan['hari_mencapai_5_kelompok'] }} dari 7 hari</strong>.
                         </p>
-
-                        @if(!empty($rencanaMingguan['peringatan']))
-                            <div style="margin:.75rem 0;padding:.65rem .85rem;background:#fffbeb;border:1px solid #fde047;border-radius:10px;font-size:.86rem;">
-                                @foreach($rencanaMingguan['peringatan'] as $warn)
-                                    <div>{{ $warn }}</div>
-                                @endforeach
-                            </div>
-                        @endif
 
                         <div id="resep7HariFlipBook" style="margin-top:1rem;">
                             @foreach($rencanaMingguan['hari'] as $hari)
@@ -574,7 +578,12 @@
                                             <span class="tag {{ ($hari['gizi']['skor_keragaman'] ?? 0) >= 5 ? 'h' : '' }}">
                                                 {{ $hari['gizi']['skor_keragaman'] ?? 0 }}/8 kelompok
                                             </span>
-                                            <span class="book-page-num">Hari ke-{{ $hari['hari_ke'] }} / 7</span>
+                                            <span class="book-page-num">
+                                                @if($hari['hari_ke'] === 1)
+                                                    <strong style="color:var(--g);">Hari Ini</strong> &middot;
+                                                @endif
+                                                {{ today()->addDays($hari['hari_ke'] - 1)->format('d M Y') }} (Hari ke-{{ $hari['hari_ke'] }}/7)
+                                            </span>
                                         </div>
                                         <h3 class="book-title">Menu Hari ke-{{ $hari['hari_ke'] }}</h3>
                                         <div class="book-meta">
@@ -605,33 +614,65 @@
                                 </div>
                             @endforeach
 
-                            @if(!empty($rencanaMingguan['belanja_mingguan']['items']))
-                                @foreach(array_chunk($rencanaMingguan['belanja_mingguan']['items'], 8) as $bIdx => $bChunk)
-                                    <div class="stf-page book-page">
+                        </div>
+
+                        @if(!empty($rencanaMingguan['belanja_mingguan']['items']))
+                            @php
+                                $bahanSegarMingguan = array_filter($rencanaMingguan['belanja_mingguan']['items'], fn ($i) => ! ($i['stok_dapur'] ?? false));
+                                $stokDapurMingguan = array_filter($rencanaMingguan['belanja_mingguan']['items'], fn ($i) => ($i['stok_dapur'] ?? false));
+                            @endphp
+                            <div class="shop-card" style="margin-top:1.5rem;">
+                                <div class="shop-head">
+                                    <div class="shop-head-left">
+                                        <div class="shop-blob" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24">
+                                                <path d="M6 10h12l-1.2 9H7.2L6 10Z"/>
+                                                <path d="M9 10V7a3 3 0 0 1 6 0v3"/>
+                                            </svg>
+                                        </div>
                                         <div>
-                                            <div class="book-header">
-                                                <span class="tag">Belanja Mingguan</span>
-                                                <span class="book-page-num">{{ $bIdx > 0 ? 'lanjutan' : 'Rp ' . number_format($rencanaMingguan['belanja_mingguan']['total_belanja_warung'], 0, ',', '.') }}</span>
-                                            </div>
-                                            <h3 class="book-title">Daftar Belanja Mingguan @if($bIdx > 0)<small style="font-weight:400;color:var(--mu);">(lanjutan)</small>@endif</h3>
-                                            <ul class="book-ing-list">
-                                                @foreach($bChunk as $bItem)
-                                                    <li>
-                                                        <div>
-                                                            <strong>{{ $bItem['nama'] }}</strong>
-                                                            <span class="book-ing-urt">{{ $bItem['total_gram'] ?? 0 }}g</span>
-                                                        </div>
-                                                        <small style="color:var(--mu);white-space:nowrap;">
-                                                            {{ $bItem['stok_dapur'] ? 'Stok dapur' : 'Rp ' . number_format($bItem['estimasi_harga'], 0, ',', '.') }}
-                                                        </small>
-                                                    </li>
-                                                @endforeach
-                                            </ul>
+                                            <h3 style="font-size:1.35rem;">Belanja di Warung Mingguan</h3>
+                                            <p style="margin:.15rem 0 0;font-size:.88rem;color:var(--mu);">
+                                                Satuan eceran untuk rencana 7 hari. Centang bahan yang sudah dibeli.
+                                            </p>
                                         </div>
                                     </div>
-                                @endforeach
-                            @endif
-                        </div>
+                                    <div class="shop-total">
+                                        <small>Estimasi Uang Belanja</small>
+                                        <big>Rp {{ number_format($rencanaMingguan['belanja_mingguan']['total_belanja_warung'], 0, ',', '.') }}</big>
+                                    </div>
+                                </div>
+
+                                @if(count($bahanSegarMingguan) > 0)
+                                    <div class="shop-list">
+                                        @foreach($bahanSegarMingguan as $item)
+                                            <label class="shop-row">
+                                                <span class="shop-row-main">
+                                                    <input type="checkbox">
+                                                    <span>
+                                                        <span class="shop-row-title">
+                                                            {{ $item['nama'] }}
+                                                            <span class="shop-unit">{{ $item['label_beli'] ?? (($item['total_gram'] ?? 0) . ' g') }}</span>
+                                                        </span>
+                                                        <small class="shop-row-sub">Pakai {{ $item['total_gram'] ?? 0 }} g</small>
+                                                    </span>
+                                                </span>
+                                                <span class="shop-price">Rp {{ number_format($item['estimasi_harga'], 0, ',', '.') }}</span>
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                @endif
+
+                                @if(count($stokDapurMingguan) > 0)
+                                    <div class="shop-pantry">
+                                        <b>Stok Dapur (ambil secukupnya):</b>
+                                        @foreach($stokDapurMingguan as $sd)
+                                            <span class="shop-pantry-chip">{{ $sd['nama'] }} ({{ $sd['total_gram'] ?? 0 }} g)</span>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
+                        @endif
                     </div>
                 </div>
             @endif
@@ -653,7 +694,7 @@
                         b7.setAttribute('aria-selected', String(is7));
                     }
                     if (is7 && typeof window.mount7HariBook === 'function') {
-                        window.mount7HariBook();
+                        requestAnimationFrame(() => window.mount7HariBook());
                     }
                 }
             </script>

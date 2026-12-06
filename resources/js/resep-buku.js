@@ -148,7 +148,8 @@ function initResepBook() {
         if (pages7.length === 0) {
             return;
         }
-        const width = isMobile() ? Math.min(440, book7El.parentElement.clientWidth - 16) : 440;
+        const parentW = book7El.parentElement?.clientWidth || 880;
+        const width = isMobile() ? Math.min(440, Math.max(280, parentW - 16)) : 440;
         const height = isMobile() ? 560 : 580;
         pageFlip7 = new PageFlip(book7El, {
             width,

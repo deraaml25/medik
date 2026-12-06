@@ -1,0 +1,17 @@
+﻿kode,nama,usulan_kelompok_who,alergen,energi_kkal_per100g,protein_g,zat_besi_mg,seng_mg,harga_per_100g_rp,kondisi_tkpi (mentah/matang),kode_tkpi,catatan
+ikan_teri,Ikan teri tawar/nasi,daging_ikan,ikan,,,,,,,,Natrium tinggi (Kemenkes: 554 mg/100 g teri segar); rendam/cuci; kecil dan lunak
+kacang_hijau,Kacang hijau,kacang_biji,kacang,,,,,,,,Rebus sampai sangat empuk dan haluskan
+ubi_jalar_oranye,Ubi jalar oranye,buah_sayur_vit_a / pokok_umbi,,,,,,,,,Pastikan jenis oranye vs putih/ungu; kelompok perlu keputusan ahli gizi
+buncis,Buncis,buah_sayur_lain,,,,,,,,,
+labu_siam,Labu siam,buah_sayur_lain,,,,,,,,,
+jamur_kancing,Jamur kancing/tiram,buah_sayur_lain,,,,,,,,,Masak matang
+kembang_kol,Kembang kol,buah_sayur_lain,,,,,,,,,
+bayam_merah,Bayam merah,buah_sayur_vit_a,,,,,,,,,Sayur hijau/merah tua; konfirmasi ke ahli gizi
+mangga_matang,Mangga matang,buah_sayur_vit_a,,,,,,,,,Hanya yang matang
+ikan_patin,Ikan patin,daging_ikan,ikan,,,,,,,,Tanpa duri
+ikan_bandeng,Ikan bandeng,daging_ikan,ikan,,,,,,,,Banyak duri halus: wajib dibersihkan
+tepung_beras,Tepung beras,pokok_umbi,,,,,,,,,Untuk bubur/pudding
+sukun,Sukun,pokok_umbi,,,,,,,,,Pangan lokal; dipakai pada resep Maluku Utara (Poltekkes Ternate 2026)
+sagu,Sagu,pokok_umbi,,,,,,,,,Pangan lokal timur Indonesia
+kelapa_muda,Kelapa muda/santan,(lemak: bukan_kelompok),,,,,,,,,Sumber lemak tambahan
+daun_kelor,Daun kelor,buah_sayur_vit_a,,,,,,,,,Sayur hijau; konfirmasi

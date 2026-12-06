@@ -660,11 +660,10 @@ class RekomendasiMenuService
             for ($h = 1; $h <= 7; $h++) {
                 $kandidatHari = [];
                 $poolCount = count($pool);
-                $step = max(1, (int) floor($poolCount / 10));
 
                 for ($i = 0; $i < $poolCount && count($kandidatHari) < 30; $i++) {
-                    for ($j = $i + 1; $j < $poolCount && count($kandidatHari) < 30; $j += $step) {
-                        for ($k = $j + 1; $k < $poolCount && count($kandidatHari) < 30; $k += $step) {
+                    for ($j = $i + 1; $j < $poolCount && count($kandidatHari) < 30; $j++) {
+                        for ($k = $j + 1; $k < $poolCount && count($kandidatHari) < 30; $k++) {
                             $trio = [$pool[$i], $pool[$j], $pool[$k]];
                             $ids = [$trio[0]['id'], $trio[1]['id'], $trio[2]['id']];
 
