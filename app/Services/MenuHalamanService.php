@@ -10,7 +10,8 @@ class MenuHalamanService
     public function __construct(
         protected ZScoreService $zScoreService,
         protected NutrisiService $nutrisiService,
-        protected RekomendasiMenuService $menuService
+        protected RekomendasiMenuService $menuService,
+        protected FoodLogService $foodLogService
     ) {}
 
     /**
@@ -73,9 +74,8 @@ class MenuHalamanService
             $panduanAman = $panduanAman->merge($panduanSemua->take(3 - $panduanAman->count()));
         }
 
-        $foodLogService = new FoodLogService;
-        $skorAktualHariIni = $foodLogService->skorKeragamanAktualHariIni($child, today()->toDateString());
-        $ringkasanMingguan = $foodLogService->ringkasanMingguan($child);
+        $skorAktualHariIni = $this->foodLogService->skorKeragamanAktualHariIni($child, today()->toDateString());
+        $ringkasanMingguan = $this->foodLogService->ringkasanMingguan($child);
 
         $r9Key = $usiaBulan < 9.0 ? '6_8_bulan' : ($usiaBulan < 12.0 ? '9_11_bulan' : '12_23_bulan');
         $referensiR9 = $usiaBulan >= 6.0 && $usiaBulan < 24.0
