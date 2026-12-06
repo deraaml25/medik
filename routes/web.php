@@ -40,17 +40,6 @@ Route::middleware(['auth', 'role:ortu'])->group(function () {
     Route::post('/reminders', [ReminderController::class, 'store'])->name('reminders.store');
     Route::post('/reminders/{reminder}/selesai', [ReminderController::class, 'selesai'])->name('reminders.selesai');
     Route::post('/reminders/{reminder}/tunda', [ReminderController::class, 'tunda'])->name('reminders.tunda');
-    Route::post('/reminders', [ReminderController::class, 'store'])->name('reminders.store');
-    Route::post('/reminders/{reminder}/selesai', [ReminderController::class, 'selesai'])->name('reminders.selesai');
-    Route::post('/reminders/{reminder}/tunda', [ReminderController::class, 'tunda'])->name('reminders.tunda');
-    Route::post('/food-logs', [FoodLogController::class, 'store'])->name('food-logs.store');
-    Route::delete('/food-logs/{foodLog}', [FoodLogController::class, 'destroy'])->name('food-logs.destroy');
-    Route::post('/reminders', [ReminderController::class, 'store'])->name('reminders.store');
-    Route::post('/reminders/{reminder}/selesai', [ReminderController::class, 'selesai'])->name('reminders.selesai');
-    Route::post('/reminders/{reminder}/tunda', [ReminderController::class, 'tunda'])->name('reminders.tunda');
-    Route::post('/reminders', [ReminderController::class, 'store'])->name('reminders.store');
-    Route::post('/reminders/{reminder}/selesai', [ReminderController::class, 'selesai'])->name('reminders.selesai');
-    Route::post('/reminders/{reminder}/tunda', [ReminderController::class, 'tunda'])->name('reminders.tunda');
     Route::post('/anggaran', [RecipeController::class, 'updateBudget'])->name('anggaran.update');
 });
 
