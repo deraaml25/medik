@@ -6,6 +6,7 @@ use App\Models\Child;
 use App\Models\FoodLog;
 use App\Models\FoodPrice;
 use App\Models\RecipeTemplate;
+use App\Services\Menu\KebijakanMenu;
 use Illuminate\Support\Facades\Cache;
 
 class RekomendasiMenuService
@@ -264,7 +265,8 @@ class RekomendasiMenuService
 
         $faktor = $this->getFaktorPorsi($usiaBulan);
         $alergi = $child->alergi ?? [];
-        $minimalHewani = ($level === 'hijau') ? 1 : 2;
+        $tipeStatus = $child->latestMeasurement?->nutritionStatus?->tipe ?? [];
+        $minimalHewani = KebijakanMenu::untuk($tipeStatus, $level)['minimal_hewani'];
 
         // Ambil resep tervalidasi dengan relasi ingredients dan food
         $resepList = RecipeTemplate::with(['ingredients.food.latestPrice'])
@@ -562,7 +564,8 @@ class RekomendasiMenuService
             $nominalAnggaran = $anggaranHarian ?? (int) ($anak->budget->nominal_harian ?? 15000);
             $alergi = $anak->alergi ?? [];
             $faktor = $this->getFaktorPorsi($usiaBulan);
-            $minimalHewani = ($level === 'kuning' || $level === 'merah') ? 2 : 1;
+            $tipeStatus = $anak->latestMeasurement?->nutritionStatus?->tipe ?? [];
+            $minimalHewani = KebijakanMenu::untuk($tipeStatus, $level)['minimal_hewani'];
             $giziService = new GiziMenuService;
 
             $semuaResep = RecipeTemplate::with(['ingredients.food.prices'])
