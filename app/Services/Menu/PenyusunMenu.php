@@ -6,6 +6,7 @@ use App\Models\Child;
 use App\Models\FoodLog;
 use App\Models\RecipeTemplate;
 use App\Services\GiziMenuService;
+use Illuminate\Support\Facades\Log;
 
 class PenyusunMenu
 {
@@ -167,7 +168,13 @@ class PenyusunMenu
                 $mengandungHewani = true;
             }
 
-            $hargaPer100g = $food->latestPrice ? $food->latestPrice->harga_per_100g : 2000.0;
+            if (! $food->latestPrice) {
+                Log::warning("Bahan pangan tanpa harga: {$food->nama} ({$food->kode})");
+
+                return null;
+            }
+
+            $hargaPer100g = $food->latestPrice->harga_per_100g;
             $gram = $ing->gram_dasar_6_8_bulan * $faktor;
             $biaya = ($gram * $hargaPer100g) / 100.0;
             $totalBiaya += $biaya;
