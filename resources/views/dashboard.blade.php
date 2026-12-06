@@ -141,20 +141,11 @@
                     $coordX = fn($m) => $m0 + ($m / 24.0) * ($W - $m0 - 20);
                     $coordY = fn($val) => $H - 35 - (($val - $lo) / ($hi - $lo)) * ($H - 55);
 
-                    // Ambil titik kurva referensi median, -2, -3, +2
-                    $curPoints = function($sdKey) use ($child, $isBB) {
-                        $ind = $isBB ? 'wfa' : 'lhfa';
-                        $jk = $child->jenis_kelamin;
-                        $rows = \App\Models\WhoLms::where('indikator', $ind)
-                            ->where('jenis_kelamin', $jk)
-                            ->orderBy('usia_atau_panjang', 'asc')
-                            ->get();
-
+                    // Ambil titik kurva referensi median, -2, -3, +2 dari GrafikPertumbuhanService
+                    $curPoints = function($sdKey) use ($grafikData) {
                         $pts = [];
-                        foreach ($rows as $r) {
-                            $m = (float) $r->usia_atau_panjang;
-                            if ($m > 24) continue;
-                            $pts[] = [$m, (float) $r->{$sdKey}];
+                        foreach ($grafikData['lms_rows'] ?? [] as $r) {
+                            $pts[] = [(float) $r->usia_atau_panjang, (float) $r->{$sdKey}];
                         }
                         return $pts;
                     };

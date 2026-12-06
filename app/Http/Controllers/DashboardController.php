@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\GrafikPertumbuhanService;
 use App\Services\NutrisiService;
 use App\Services\RekomendasiMenuService;
 use App\Services\ZScoreService;
@@ -64,6 +65,10 @@ class DashboardController extends Controller
             ? $child->reminders()->whereNull('selesai_pada')->orderBy('jatuh_tempo')->limit(5)->get()
             : collect();
 
-        return view('dashboard', compact('child', 'analysis', 'measurements', 'budgetNominal', 'usiaBulan', 'indikatorGrafik', 'dataBasi', 'hariSejakUkur', 'reminders'));
+        $grafikData = $child
+            ? (new GrafikPertumbuhanService($this->zScoreService))->siapkanData($child, $measurements, $indikatorGrafik)
+            : ['lms_rows' => collect(), 'titik_anak' => []];
+
+        return view('dashboard', compact('child', 'analysis', 'measurements', 'budgetNominal', 'usiaBulan', 'indikatorGrafik', 'dataBasi', 'hariSejakUkur', 'reminders', 'grafikData'));
     }
 }
