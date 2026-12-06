@@ -1,0 +1,180 @@
+import { PageFlip } from 'page-flip';
+import '../css/resep-buku.css';
+
+function initResepBook() {
+    const container = document.getElementById('recipeBookContainer');
+    const bookEl = document.getElementById('resepFlipBook');
+    if (!container || !bookEl) {
+        return;
+    }
+
+    const pages = Array.from(bookEl.querySelectorAll('.stf-page'));
+    if (pages.length === 0) {
+        return;
+    }
+
+    const prevBtn = document.getElementById('btnBukuPrev');
+    const nextBtn = document.getElementById('btnBukuNext');
+    const indicator = document.getElementById('resepPageIndicator');
+    const tabs = Array.from(document.querySelectorAll('[data-page-tab]'));
+    const toggleAllBtn = document.getElementById('btnToggleAll');
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isMobile = () => window.innerWidth < 768;
+
+    let pageFlip = null;
+    let showAllPages = false;
+
+    const updateUI = (pageIndex) => {
+        const total = pages.length;
+        const current = Math.max(0, Math.min(pageIndex, total - 1));
+
+        if (indicator) {
+            indicator.textContent = `Halaman ${current + 1} dari ${total}`;
+        }
+        if (prevBtn) {
+            prevBtn.disabled = current <= 0;
+        }
+        if (nextBtn) {
+            nextBtn.disabled = current >= total - 1;
+        }
+
+        const activePage = pages[current];
+        const activeTabIdx = activePage?.dataset.menuTab;
+        tabs.forEach((tab) => {
+            tab.classList.toggle('active', tab.dataset.pageTab === activeTabIdx);
+        });
+    };
+
+    const mountPageFlip = () => {
+        if (pageFlip) {
+            pageFlip.destroy();
+            pageFlip = null;
+        }
+
+        container.classList.remove('no-js', 'book-all-mode');
+        const width = isMobile() ? Math.min(440, container.clientWidth - 16) : 440;
+        const height = isMobile() ? 560 : 580;
+
+        pageFlip = new PageFlip(bookEl, {
+            width,
+            height,
+            size: 'stretch',
+            minWidth: 280,
+            maxWidth: 480,
+            minHeight: 460,
+            maxHeight: 680,
+            showCover: false,
+            usePortrait: isMobile(),
+            mobileScrollSupport: true,
+            flippingTime: prefersReducedMotion ? 0 : 750,
+            drawShadow: true,
+            maxShadowOpacity: 0.45,
+            showPageCorners: true,
+            useMouseEvents: true,
+            swipeDistance: 30,
+        });
+
+        pageFlip.loadFromHTML(pages);
+
+        pageFlip.on('flip', (e) => {
+            updateUI(e.data);
+        });
+
+        updateUI(0);
+    };
+
+    window.openBookPage = (menuIdx) => {
+        if (showAllPages && toggleAllBtn) {
+            window.toggleAllBookPages();
+        }
+        const targetIdx = pages.findIndex((p) => p.dataset.menuTab === String(menuIdx));
+        if (targetIdx !== -1 && pageFlip) {
+            pageFlip.flip(targetIdx);
+        }
+    };
+
+    window.toggleAllBookPages = () => {
+        showAllPages = !showAllPages;
+        container.classList.toggle('book-all-mode', showAllPages);
+        if (toggleAllBtn) {
+            toggleAllBtn.textContent = showAllPages ? 'Tampilan 1 Halaman Buku' : 'Lihat Semua Halaman';
+        }
+
+        if (showAllPages) {
+            if (pageFlip) {
+                pageFlip.destroy();
+                pageFlip = null;
+            }
+            pages.forEach((p) => {
+                p.style.display = '';
+            });
+        } else {
+            mountPageFlip();
+        }
+    };
+
+    prevBtn?.addEventListener('click', () => pageFlip?.flipPrev());
+    nextBtn?.addEventListener('click', () => pageFlip?.flipNext());
+
+    container.addEventListener('keydown', (e) => {
+        if (showAllPages || !pageFlip) {
+            return;
+        }
+        if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            pageFlip.flipNext();
+        } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            pageFlip.flipPrev();
+        } else if (e.key === 'Home') {
+            e.preventDefault();
+            pageFlip.flip(0);
+        } else if (e.key === 'End') {
+            e.preventDefault();
+            pageFlip.flip(pages.length - 1);
+        }
+    });
+
+    mountPageFlip();
+
+    const book7El = document.getElementById('resep7HariFlipBook');
+    let pageFlip7 = null;
+    window.mount7HariBook = () => {
+        if (!book7El || pageFlip7) {
+            return;
+        }
+        const pages7 = Array.from(book7El.querySelectorAll('.stf-page'));
+        if (pages7.length === 0) {
+            return;
+        }
+        const width = isMobile() ? Math.min(440, book7El.parentElement.clientWidth - 16) : 440;
+        const height = isMobile() ? 560 : 580;
+        pageFlip7 = new PageFlip(book7El, {
+            width,
+            height,
+            size: 'stretch',
+            minWidth: 280,
+            maxWidth: 480,
+            minHeight: 460,
+            maxHeight: 680,
+            showCover: false,
+            usePortrait: isMobile(),
+            mobileScrollSupport: true,
+            flippingTime: prefersReducedMotion ? 0 : 750,
+            drawShadow: true,
+            maxShadowOpacity: 0.45,
+            showPageCorners: true,
+            useMouseEvents: true,
+            swipeDistance: 30,
+        });
+        pageFlip7.loadFromHTML(pages7);
+    };
+
+    window.addEventListener('pagehide', () => {
+        pageFlip?.destroy();
+        pageFlip7?.destroy();
+    });
+}
+
+document.addEventListener('DOMContentLoaded', initResepBook);

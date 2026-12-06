@@ -8,6 +8,7 @@ use App\Models\Child;
 use App\Models\Food;
 use App\Models\FoodPrice;
 use App\Models\NutritionStatus;
+use App\Models\PanduanMpasi;
 use App\Models\RecipeTemplate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -76,8 +77,28 @@ class AdminDashboardController extends Controller
     public function validasi(): View
     {
         $recipes = RecipeTemplate::with('ingredients.food')->get();
+        $panduanList = PanduanMpasi::orderBy('id')->get();
 
-        return view('admin.validasi', compact('recipes'));
+        return view('admin.validasi', compact('recipes', 'panduanList'));
+    }
+
+    public function validasiPanduan(PanduanMpasi $panduan): RedirectResponse
+    {
+        $statusBaru = ! $panduan->status_validasi;
+        $panduan->update([
+            'status_validasi' => $statusBaru,
+            'divalidasi_oleh' => auth()->id(),
+            'divalidasi_pada' => now(),
+        ]);
+
+        AuditLog::create([
+            'user_id' => auth()->id(),
+            'aksi' => 'validasi_panduan_mpasi',
+            'objek' => 'panduan_mpasi:'.$panduan->id,
+            'ringkasan' => ($statusBaru ? 'Memvalidasi' : 'Membatalkan validasi')." panduan: {$panduan->judul} ({$panduan->referensi_id})",
+        ]);
+
+        return back()->with('success', "Status validasi panduan '{$panduan->judul}' berhasil diperbarui.");
     }
 
     public function updateValidasi(Request $request): RedirectResponse
@@ -103,4 +124,3 @@ class AdminDashboardController extends Controller
         return back()->with('success', 'Status validasi resep berhasil disimpan.');
     }
 }
-

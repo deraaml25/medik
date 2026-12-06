@@ -19,6 +19,7 @@ class ChildRequest extends FormRequest
             'jenis_kelamin' => ['required', 'in:L,P'],
             'alergi' => ['nullable', 'array'],
             'alergi.*' => ['string'],
+            'masih_asi' => ['nullable', 'boolean'],
         ];
     }
 
@@ -32,4 +33,3 @@ class ChildRequest extends FormRequest
         ];
     }
 }
-

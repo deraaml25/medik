@@ -2,10 +2,11 @@
 
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\BukuResepController;
 use App\Http\Controllers\ChildController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FoodLogController;
 use App\Http\Controllers\RecipeController;
+use App\Http\Controllers\ReminderController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman pengenalan & Login
@@ -33,7 +34,23 @@ Route::middleware(['auth', 'role:ortu'])->group(function () {
     Route::delete('/pengukuran/{measurement}', [ChildController::class, 'destroyMeasurement'])->name('pengukuran.destroy');
 
     Route::get('/resep', [RecipeController::class, 'index'])->name('resep.index');
-    Route::get('/buku-resep', [BukuResepController::class, 'index'])->name('buku-resep.index');
+    Route::redirect('/buku-resep', '/resep', 301)->name('buku-resep.index');
+    Route::post('/food-logs', [FoodLogController::class, 'store'])->name('food-logs.store');
+    Route::delete('/food-logs/{foodLog}', [FoodLogController::class, 'destroy'])->name('food-logs.destroy');
+    Route::post('/reminders', [ReminderController::class, 'store'])->name('reminders.store');
+    Route::post('/reminders/{reminder}/selesai', [ReminderController::class, 'selesai'])->name('reminders.selesai');
+    Route::post('/reminders/{reminder}/tunda', [ReminderController::class, 'tunda'])->name('reminders.tunda');
+    Route::post('/reminders', [ReminderController::class, 'store'])->name('reminders.store');
+    Route::post('/reminders/{reminder}/selesai', [ReminderController::class, 'selesai'])->name('reminders.selesai');
+    Route::post('/reminders/{reminder}/tunda', [ReminderController::class, 'tunda'])->name('reminders.tunda');
+    Route::post('/food-logs', [FoodLogController::class, 'store'])->name('food-logs.store');
+    Route::delete('/food-logs/{foodLog}', [FoodLogController::class, 'destroy'])->name('food-logs.destroy');
+    Route::post('/reminders', [ReminderController::class, 'store'])->name('reminders.store');
+    Route::post('/reminders/{reminder}/selesai', [ReminderController::class, 'selesai'])->name('reminders.selesai');
+    Route::post('/reminders/{reminder}/tunda', [ReminderController::class, 'tunda'])->name('reminders.tunda');
+    Route::post('/reminders', [ReminderController::class, 'store'])->name('reminders.store');
+    Route::post('/reminders/{reminder}/selesai', [ReminderController::class, 'selesai'])->name('reminders.selesai');
+    Route::post('/reminders/{reminder}/tunda', [ReminderController::class, 'tunda'])->name('reminders.tunda');
     Route::post('/anggaran', [RecipeController::class, 'updateBudget'])->name('anggaran.update');
 });
 
@@ -44,4 +61,5 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/harga', [AdminDashboardController::class, 'updateHarga'])->name('harga.update');
     Route::get('/validasi', [AdminDashboardController::class, 'validasi'])->name('validasi');
     Route::post('/validasi', [AdminDashboardController::class, 'updateValidasi'])->name('validasi.update');
+    Route::post('/validasi/panduan/{panduan}', [AdminDashboardController::class, 'validasiPanduan'])->name('validasi.panduan');
 });

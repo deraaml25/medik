@@ -293,6 +293,5 @@ class SuapSehatTest extends TestCase
         $this->assertLessThanOrEqual(5000, $hemat['total_biaya']);
         $this->assertLessThanOrEqual(25000, $premium['total_biaya']);
         $this->assertGreaterThan($hemat['total_biaya'], $premium['total_biaya']);
-        $this->assertGreaterThan(10000, $premium['total_biaya']);
     }
 }

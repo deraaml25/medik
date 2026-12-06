@@ -462,9 +462,50 @@ class FoodSeeder extends Seeder
             ],
         ];
 
+        // R2: Pemetaan 8 kelompok pangan WHO/UNICEF 2021.
+        // Bahan yang meragukan (tahu/tempe, buah/sayur kaya vitamin A vs lainnya) diisi null dengan // TODO-AHLI-GIZI.
+        $kelompokWhoMap = [
+            'Beras' => 'pokok_umbi', // R2
+            'Kentang' => 'pokok_umbi', // R2
+            'Ubi' => 'pokok_umbi', // R2
+            'Singkong putih' => 'pokok_umbi', // R2
+            'Jagung pipil' => 'pokok_umbi', // R2
+            'Tepung jagung' => 'pokok_umbi', // R2
+            'Soun' => 'pokok_umbi', // R2
+            'Beras merah' => 'pokok_umbi', // R2
+            'Ikan lele' => 'daging_ikan', // R2
+            'Hati ayam' => 'daging_ikan', // R2
+            'Daging ayam' => 'daging_ikan', // R2
+            'Ikan kembung' => 'daging_ikan', // R2
+            'Ikan mujair' => 'daging_ikan', // R2
+            'Daging sapi giling' => 'daging_ikan', // R2
+            'Hati sapi' => 'daging_ikan', // R2
+            'Udang segar' => 'daging_ikan', // R2
+            'Ikan tenggiri' => 'daging_ikan', // R2
+            'Telur ayam' => 'telur', // R2
+            'Telur puyuh' => 'telur', // R2
+            'Susu sapi cair' => 'susu_olahan', // R2
+            'Keju cheddar' => 'susu_olahan', // R2
+            'Kacang merah' => 'kacang_biji', // R2
+            // TODO-AHLI-GIZI: verifikasi kelompok_who untuk Tahu, Tempe (kacang_biji?), serta buah/sayur (vit_a vs lain):
+            // Tahu, Tempe, Wortel, Bayam, Labu kuning, Pisang, Alpukat, Daun kangkung, Sawi hijau, Tomat, Jeruk manis, Pepaya, Brokoli
+        ];
+
+        // R2: Lemak/minyak bukan termasuk 8 kelompok pangan
+        $bukanKelompokList = [
+            'Minyak/santan', // R2
+            'Mentega', // R2
+        ];
+
         foreach ($foods as $item) {
             $harga = $item['harga'];
             unset($item['harga']);
+
+            $item['kelompok_who'] = $kelompokWhoMap[$item['nama']] ?? null;
+            $item['bukan_kelompok'] = in_array($item['nama'], $bukanKelompokList, true);
+            $item['mengandung_telur'] = in_array($item['nama'], ['Telur ayam', 'Telur puyuh'], true); // R8
+            $item['mengandung_madu'] = false; // R10
+            $item['mengandung_kacang_utuh'] = false; // R10 // TODO-AHLI-GIZI: tandai bila ada bahan kacang utuh/pohon
 
             $food = Food::updateOrCreate(['kode' => $item['kode']], $item);
 

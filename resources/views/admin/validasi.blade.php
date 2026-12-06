@@ -50,6 +50,54 @@
                 </div>
             </div>
         </form>
+
+        <div class="card" style="margin-top:2rem;">
+            <h2>Validasi Panduan Keselamatan MPASI</h2>
+            <p style="font-size:.88rem;color:var(--mu);margin-bottom:1rem;">
+                Orang tua hanya melihat kartu panduan yang sudah berstatus Tervalidasi.
+            </p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Judul &amp; Isi</th>
+                        <th>Usia (bln)</th>
+                        <th>Referensi</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($panduanList ?? [] as $p)
+                        <tr>
+                            <td>
+                                <strong>{{ $p->judul }}</strong>
+                                <div style="font-size:.82rem;color:var(--mu);">{{ $p->isi }}</div>
+                            </td>
+                            <td>{{ (int) $p->usia_min_bulan }}–{{ (int) $p->usia_maks_bulan }}</td>
+                            <td>
+                                <span class="tag">{{ $p->referensi_id }}</span>
+                                @if($p->perlu_verifikasi)
+                                    <span class="tag" style="background:#fef3c7;color:#92400e;">perlu verifikasi</span>
+                                @endif
+                            </td>
+                            <td>
+                                <span class="tag {{ $p->status_validasi ? 'h' : '' }}">
+                                    {{ $p->status_validasi ? 'Tervalidasi' : 'Belum' }}
+                                </span>
+                            </td>
+                            <td>
+                                <form action="{{ route('admin.validasi.panduan', $p->id) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="btn sm {{ $p->status_validasi ? 'o' : '' }}">
+                                        {{ $p->status_validasi ? 'Batalkan' : 'Validasi' }}
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
     </div>
 </section>
 @endsection

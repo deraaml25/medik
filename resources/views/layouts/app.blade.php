@@ -24,8 +24,7 @@
                 @if(auth()->user()->isOrtu())
                     <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'on' : '' }}">Dashboard</a>
                     <a href="{{ route('anak.index') }}" class="{{ request()->routeIs('anak.*') ? 'on' : '' }}">Data anak</a>
-                    <a href="{{ route('resep.index') }}" class="{{ request()->routeIs('resep.*') ? 'on' : '' }}">Mode Daftar</a>
-                    <a href="{{ route('buku-resep.index') }}" class="{{ request()->routeIs('buku-resep.*') ? 'on' : '' }}">Buku Resep</a>
+                    <a href="{{ route('resep.index') }}" class="{{ request()->routeIs('resep.*') ? 'on' : '' }}">Resep</a>
                 @else
                     <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'on' : '' }}">Ringkasan</a>
                     <a href="{{ route('admin.harga') }}" class="{{ request()->routeIs('admin.harga') ? 'on' : '' }}">Harga pangan</a>

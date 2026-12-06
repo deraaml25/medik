@@ -123,6 +123,7 @@ class ChildController extends Controller
             'z_bbtb' => $hasil['z_bbtb'],
             'kategori' => $hasil['kategori'],
             'level' => $hasil['level'],
+            'tipe' => $hasil['tipe'] ?? [],
             'perlu_verifikasi' => (bool) ($hasil['perlu_verifikasi'] ?? false),
         ]);
 

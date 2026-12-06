@@ -14,6 +14,7 @@ class NutritionStatus extends Model
         'z_bbtb',
         'kategori',
         'level',
+        'tipe',
         'perlu_verifikasi',
     ];
 
@@ -23,6 +24,7 @@ class NutritionStatus extends Model
             'z_bbu' => 'float',
             'z_tbu' => 'float',
             'z_bbtb' => 'float',
+            'tipe' => 'array',
             'perlu_verifikasi' => 'boolean',
         ];
     }

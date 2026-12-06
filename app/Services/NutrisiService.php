@@ -163,17 +163,59 @@ class NutrisiService
      * - Kuning: ada z < -2, atau BB/TB > +2 (gizi lebih/obesitas), atau berat badan tidak naik/turun dibanding sebelumnya
      * - Hijau: kondisi lainnya (gizi baik & pertumbuhan normal)
      */
+    /**
+     * Tentukan level (hijau/kuning/merah), tipe (kurang|lebih|tren), dan alasan status gizi.
+     *
+     * @return array{level: string, tipe: array<int, string>, alasan: array<int, string>}
+     */
+    public function tentukanStatus(float $zBbu, float $zTbu, float $zBbtb, bool $bbTidakNaik = false): array
+    {
+        $obesitasMerah = (bool) config('gizi.status.obesitas_merah', true); // TODO-AHLI-GIZI
+        $trenJadiKuning = (bool) config('gizi.status.tren_jadi_kuning', true); // TODO-AHLI-GIZI
+        $batasKuningLebih = (float) config('gizi.status.batas_kuning_lebih', 2.0); // TODO-AHLI-GIZI
+
+        $tipe = [];
+        $alasan = [];
+
+        if (($zBbu >= -3.0 && $zBbu < -2.0) || ($zTbu >= -3.0 && $zTbu < -2.0) || ($zBbtb >= -3.0 && $zBbtb < -2.0)) {
+            $tipe[] = 'kurang';
+            $alasan[] = 'Berat atau panjang/tinggi badan berada di bawah batas normal.';
+        }
+
+        if ($zBbtb > $batasKuningLebih && $zBbtb <= 3.0) {
+            $tipe[] = 'lebih';
+            $alasan[] = 'Berat badan relatif tinggi untuk tinggi badannya.';
+        }
+
+        if ($bbTidakNaik) {
+            $tipe[] = 'tren';
+            $alasan[] = 'Berat badan belum naik dibanding pengukuran sebelumnya.';
+        }
+
+        if ($zBbu < -3.0 || $zTbu < -3.0 || $zBbtb < -3.0 || ($obesitasMerah && $zBbtb > 3.0)) {
+            $level = 'merah';
+            if ($zBbtb > 3.0) {
+                $tipe[] = 'lebih';
+                $alasan[] = 'Berat badan menurut tinggi badan berada di atas +3 SD.';
+            } else {
+                $tipe[] = 'kurang';
+            }
+        } elseif (in_array('kurang', $tipe, true) || in_array('lebih', $tipe, true) || ($trenJadiKuning && in_array('tren', $tipe, true))) {
+            $level = 'kuning';
+        } else {
+            $level = 'hijau';
+        }
+
+        return [
+            'level' => $level,
+            'tipe' => array_values(array_unique($tipe)),
+            'alasan' => array_values(array_unique($alasan)),
+        ];
+    }
+
     public function tentukanLevel(float $zBbu, float $zTbu, float $zBbtb, bool $bbTidakNaik = false): string
     {
-        if ($zBbu < -3.0 || $zTbu < -3.0 || $zBbtb < -3.0) {
-            return 'merah';
-        }
-
-        if ($zBbu < -2.0 || $zTbu < -2.0 || $zBbtb < -2.0 || $zBbtb > 2.0 || $bbTidakNaik) {
-            return 'kuning';
-        }
-
-        return 'hijau';
+        return $this->tentukanStatus($zBbu, $zTbu, $zBbtb, $bbTidakNaik)['level'];
     }
 
     /**
@@ -287,6 +329,7 @@ class NutrisiService
             'kat_bbtb' => $katBbtb,
             'kategori' => $kategoriGabungan,
             'level' => $level,
+            'tipe' => $this->tentukanStatus($zBbu, $zTbu, $zBbtb, $bbTidakNaik)['tipe'],
             'bb_tidak_naik' => $bbTidakNaik,
             'perlu_verifikasi' => $perluVerifikasi,
         ];

@@ -11,6 +11,22 @@
         'kuning' => 'Perlu perhatian. Prioritaskan protein hewani dan kontrol rutin ke Posyandu.',
         'merah' => 'Hasil pengukuran memerlukan perhatian segera.',
     ];
+    $tipeStatus = $analysis->tipe ?? [];
+    if (($analysis?->level ?? null) === 'kuning' && !empty($tipeStatus)) {
+        $pesanTipe = [];
+        if (in_array('kurang', $tipeStatus, true)) {
+            $pesanTipe[] = $msgMap['kuning'];
+        }
+        if (in_array('lebih', $tipeStatus, true)) {
+            $pesanTipe[] = 'Berat badan relatif tinggi untuk tinggi badannya. Jangan mengurangi makan anak tanpa saran tenaga kesehatan; hindari gula tambahan dan konsultasikan ke Posyandu/puskesmas.';
+        }
+        if (in_array('tren', $tipeStatus, true)) {
+            $pesanTipe[] = 'Berat badan belum naik dibanding pengukuran sebelumnya. Pantau dan konsultasikan ke Posyandu.';
+        }
+        if (!empty($pesanTipe)) {
+            $msgMap['kuning'] = implode(' ', $pesanTipe);
+        }
+    }
 @endphp
 
 <section class="hero">
@@ -205,6 +221,54 @@
                 </svg>
             </div>
         </div>
+
+        @if($child)
+            <div class="card" style="margin-top:1.5rem;">
+                <h3>Pengingat</h3>
+                @if(!empty($reminders) && $reminders->isNotEmpty())
+                    <div style="display:grid;gap:.65rem;margin-top:.75rem;">
+                        @foreach($reminders as $rem)
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:.75rem .9rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;">
+                                <div>
+                                    <strong>{{ strtoupper(str_replace('_', ' ', $rem->jenis)) }}</strong>
+                                    <span class="tag">{{ $rem->jatuh_tempo->format('d/m/Y') }}</span>
+                                    <div style="font-size:.86rem;color:var(--mu);margin-top:.2rem;">{{ $rem->catatan }}</div>
+                                </div>
+                                <div style="display:flex;gap:.4rem;">
+                                    <form action="{{ route('reminders.selesai', $rem->id) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="btn sm">Selesai</button>
+                                    </form>
+                                    <form action="{{ route('reminders.tunda', $rem->id) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="btn o sm">Tunda 7 hari</button>
+                                    </form>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <p style="font-size:.88rem;color:var(--mu);margin:.5rem 0;">Belum ada pengingat aktif.</p>
+                @endif
+
+                <details style="margin-top:.85rem;">
+                    <summary style="cursor:pointer;font-weight:600;color:var(--d);font-size:.88rem;">+ Tambah Pengingat Imunisasi (Manual)</summary>
+                    <form action="{{ route('reminders.store') }}" method="POST" style="margin-top:.65rem;display:flex;gap:.5rem;flex-wrap:wrap;align-items:flex-end;">
+                        @csrf
+                        <input type="hidden" name="child_id" value="{{ $child->id }}">
+                        <div>
+                            <label for="rem_tgl">Tanggal</label>
+                            <input id="rem_tgl" type="date" name="jatuh_tempo" required style="margin:0;">
+                        </div>
+                        <div style="flex:1;min-width:180px;">
+                            <label for="rem_cat">Catatan</label>
+                            <input id="rem_cat" type="text" name="catatan" placeholder="Misal: Imunisasi campak" style="margin:0;">
+                        </div>
+                        <button type="submit" class="btn sm">Simpan</button>
+                    </form>
+                </details>
+            </div>
+        @endif
     </div>
 </section>
 
@@ -251,6 +315,54 @@
                 @endif
             </div>
         </div>
+
+        @if($child)
+            <div class="card" style="margin-top:1.5rem;">
+                <h3>Pengingat</h3>
+                @if(!empty($reminders) && $reminders->isNotEmpty())
+                    <div style="display:grid;gap:.65rem;margin-top:.75rem;">
+                        @foreach($reminders as $rem)
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:.75rem .9rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;">
+                                <div>
+                                    <strong>{{ strtoupper(str_replace('_', ' ', $rem->jenis)) }}</strong>
+                                    <span class="tag">{{ $rem->jatuh_tempo->format('d/m/Y') }}</span>
+                                    <div style="font-size:.86rem;color:var(--mu);margin-top:.2rem;">{{ $rem->catatan }}</div>
+                                </div>
+                                <div style="display:flex;gap:.4rem;">
+                                    <form action="{{ route('reminders.selesai', $rem->id) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="btn sm">Selesai</button>
+                                    </form>
+                                    <form action="{{ route('reminders.tunda', $rem->id) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="btn o sm">Tunda 7 hari</button>
+                                    </form>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <p style="font-size:.88rem;color:var(--mu);margin:.5rem 0;">Belum ada pengingat aktif.</p>
+                @endif
+
+                <details style="margin-top:.85rem;">
+                    <summary style="cursor:pointer;font-weight:600;color:var(--d);font-size:.88rem;">+ Tambah Pengingat Imunisasi (Manual)</summary>
+                    <form action="{{ route('reminders.store') }}" method="POST" style="margin-top:.65rem;display:flex;gap:.5rem;flex-wrap:wrap;align-items:flex-end;">
+                        @csrf
+                        <input type="hidden" name="child_id" value="{{ $child->id }}">
+                        <div>
+                            <label for="rem_tgl">Tanggal</label>
+                            <input id="rem_tgl" type="date" name="jatuh_tempo" required style="margin:0;">
+                        </div>
+                        <div style="flex:1;min-width:180px;">
+                            <label for="rem_cat">Catatan</label>
+                            <input id="rem_cat" type="text" name="catatan" placeholder="Misal: Imunisasi campak" style="margin:0;">
+                        </div>
+                        <button type="submit" class="btn sm">Simpan</button>
+                    </form>
+                </details>
+            </div>
+        @endif
     </div>
 </section>
 @endif

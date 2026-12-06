@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\PanduanMpasi;
 use App\Models\User;
 
 class MenuHalamanService
@@ -54,10 +55,41 @@ class MenuHalamanService
         $dataBasi = $hariSejakUkur > NutrisiService::BATAS_DATA_BASI_HARI;
 
         $dataResep = $this->menuService->susunMenu($child, $usiaBulan, $level, $rotasi, $anggaranKustom);
+        $rencanaMingguan = ($dataResep['bisa_mpasi'] ?? false) && $level !== 'merah'
+            ? $this->menuService->susunRencanaMingguan($child, $usiaBulan, $level, $anggaranKustom, $rotasi)
+            : ['tersedia' => false, 'hari' => [], 'peringatan' => []];
+
+        $panduanSemua = PanduanMpasi::query()
+            ->where('status_validasi', true)
+            ->where('usia_min_bulan', '<=', $usiaBulan)
+            ->where('usia_maks_bulan', '>=', $usiaBulan)
+            ->orderBy('id')
+            ->get();
+
+        $panduanAman = $panduanSemua->isNotEmpty()
+            ? $panduanSemua->slice(today()->dayOfYear % $panduanSemua->count(), 3)->values()
+            : collect();
+        if ($panduanAman->count() < 3 && $panduanSemua->count() > $panduanAman->count()) {
+            $panduanAman = $panduanAman->merge($panduanSemua->take(3 - $panduanAman->count()));
+        }
+
+        $foodLogService = new FoodLogService;
+        $skorAktualHariIni = $foodLogService->skorKeragamanAktualHariIni($child, today()->toDateString());
+        $ringkasanMingguan = $foodLogService->ringkasanMingguan($child);
+
+        $r9Key = $usiaBulan < 9.0 ? '6_8_bulan' : ($usiaBulan < 12.0 ? '9_11_bulan' : '12_23_bulan');
+        $referensiR9 = $usiaBulan >= 6.0 && $usiaBulan < 24.0
+            ? config("gizi.frekuensi_porsi_tekstur.{$r9Key}")
+            : null;
 
         return [
             'child' => $child,
             'dataResep' => $dataResep,
+            'rencanaMingguan' => $rencanaMingguan,
+            'panduanAman' => $panduanAman,
+            'skorAktualHariIni' => $skorAktualHariIni,
+            'ringkasanMingguan' => $ringkasanMingguan,
+            'referensiR9' => $referensiR9,
             'usiaBulan' => $usiaBulan,
             'level' => $level,
             'rotasi' => $rotasi,

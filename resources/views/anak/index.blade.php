@@ -60,15 +60,23 @@
                         @endforeach
                     </div>
 
+                    <div style="margin:1rem 0;">
+                        <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;font-weight:600;">
+                            <input type="hidden" name="masih_asi" value="0">
+                            <input type="checkbox" name="masih_asi" value="1" {{ old('masih_asi', $child->masih_asi ?? true) ? 'checked' : '' }}>
+                            Apakah anak masih mendapat ASI?
+                        </label>
+                    </div>
+
                     <button type="submit" class="btn" style="width:100%">Simpan Profil</button>
                 </form>
 
                 @if($child)
-                    <div style="margin-top:1.5rem;text-align:right">
+                    <div style="margin-top:1.1rem;padding-top:.9rem;border-top:1px solid #e2e8f0;text-align:center;">
                         <form action="{{ route('anak.destroy', $child->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data anak ini beserta semua riwayat pengukurannya?')">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="btn o sm" style="color:var(--r);border-color:var(--r);">Hapus Profil & Seluruh Data</button>
+                            <button type="submit" style="background:none;border:none;color:var(--r);font-size:.88rem;font-weight:600;cursor:pointer;padding:.35rem .75rem;border-radius:8px;text-decoration:underline;text-underline-offset:3px;">Hapus Profil & Seluruh Data</button>
                         </form>
                     </div>
                 @endif
@@ -169,6 +177,40 @@
                     </tbody>
                 </table>
             </div>
+        @endif
+
+        @if($child)
+            @php
+                $riwayatReaksi = $child->foodLogs()->with('recipe')->whereNotNull('reaksi')->where('reaksi', '!=', 'tidak_ada')->limit(20)->get();
+            @endphp
+            @if($riwayatReaksi->isNotEmpty())
+                <div class="card" style="margin-top:2rem;">
+                    <h2>Catatan Reaksi Setelah Makan</h2>
+                    <p style="font-size:.88rem;color:var(--mu);margin-bottom:.75rem;">
+                        Simpanan catatan ini dapat ditunjukkan kepada tenaga kesehatan saat konsultasi.
+                    </p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Makanan</th>
+                                <th>Reaksi</th>
+                                <th>Catatan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($riwayatReaksi as $rr)
+                                <tr>
+                                    <td>{{ $rr->tanggal->format('d/m/Y') }}</td>
+                                    <td>{{ $rr->recipe?->nama ?? $rr->deskripsi_bebas ?? '-' }}</td>
+                                    <td><span class="tag">{{ ucfirst($rr->reaksi) }}</span></td>
+                                    <td>{{ $rr->catatan ?? '-' }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
         @endif
     </div>
 </section>

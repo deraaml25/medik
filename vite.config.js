@@ -9,7 +9,7 @@ export default defineConfig({
             input: [
                 'resources/css/app.css',
                 'resources/js/app.js',
-                'resources/js/buku-resep.js',
+                'resources/js/resep-buku.js',
             ],
             refresh: true,
             fonts: [

@@ -15,6 +15,7 @@ class Child extends Model
         'tanggal_lahir',
         'jenis_kelamin',
         'alergi',
+        'masih_asi',
     ];
 
     protected function casts(): array
@@ -22,6 +23,7 @@ class Child extends Model
         return [
             'tanggal_lahir' => 'date',
             'alergi' => 'array',
+            'masih_asi' => 'boolean',
         ];
     }
 
@@ -43,5 +45,15 @@ class Child extends Model
     public function budget(): HasOne
     {
         return $this->hasOne(Budget::class);
+    }
+
+    public function foodLogs(): HasMany
+    {
+        return $this->hasMany(FoodLog::class)->orderByDesc('tanggal');
+    }
+
+    public function reminders(): HasMany
+    {
+        return $this->hasMany(Reminder::class)->orderBy('jatuh_tempo');
     }
 }

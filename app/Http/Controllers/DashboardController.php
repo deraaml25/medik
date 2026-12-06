@@ -60,7 +60,10 @@ class DashboardController extends Controller
 
         $budgetNominal = $child && $child->budget ? $child->budget->nominal_harian : 25000;
         $indikatorGrafik = $request->query('indikator', 'bb'); // 'bb' atau 'tb'
+        $reminders = $child
+            ? $child->reminders()->whereNull('selesai_pada')->orderBy('jatuh_tempo')->limit(5)->get()
+            : collect();
 
-        return view('dashboard', compact('child', 'analysis', 'measurements', 'budgetNominal', 'usiaBulan', 'indikatorGrafik', 'dataBasi', 'hariSejakUkur'));
+        return view('dashboard', compact('child', 'analysis', 'measurements', 'budgetNominal', 'usiaBulan', 'indikatorGrafik', 'dataBasi', 'hariSejakUkur', 'reminders'));
     }
 }

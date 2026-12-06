@@ -1,0 +1,98 @@
+#recipeBookContainer {
+    margin-top: 1rem;
+    outline: none;
+}
+
+#resepFlipBook,
+#resep7HariFlipBook {
+    margin: 0 auto;
+    border: 10px solid #1e40af;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 18px 36px rgba(15, 23, 42, 0.16);
+}
+
+.stf-page {
+    background: #fffdf8 !important;
+    color: #1f2937;
+    border: 1px solid #e5dfd3;
+    border-radius: 10px;
+    padding: 1.35rem 1.45rem;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    box-shadow: inset 0 0 24px rgba(139, 108, 66, 0.05);
+}
+
+.stf-page:focus-visible,
+#recipeBookContainer button:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 2px;
+}
+
+.resep-book-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+}
+
+/* Progressive enhancement (no-JS) & "Lihat Semua Halaman" mode */
+#recipeBookContainer.no-js #resepFlipBook,
+#recipeBookContainer.book-all-mode #resepFlipBook {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1rem;
+    height: auto !important;
+}
+
+#recipeBookContainer.no-js .stf-page,
+#recipeBookContainer.book-all-mode .stf-page {
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 420px;
+    transform: none !important;
+}
+
+#recipeBookContainer.no-js .resep-book-controls,
+#recipeBookContainer.book-all-mode .resep-book-controls {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stf-page {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+@media print {
+    #recipeBookContainer #resepFlipBook {
+        display: block !important;
+        height: auto !important;
+    }
+
+    #recipeBookContainer .stf-page {
+        position: static !important;
+        width: 100% !important;
+        height: auto !important;
+        transform: none !important;
+        page-break-inside: avoid;
+        margin-bottom: 1rem;
+        box-shadow: none;
+    }
+
+    .resep-book-controls,
+    .book-tabs,
+    #btnToggleAll {
+        display: none !important;
+    }
+}

@@ -3,7 +3,10 @@
 namespace App\Services;
 
 use App\Models\Child;
+use App\Models\FoodLog;
+use App\Models\FoodPrice;
 use App\Models\RecipeTemplate;
+use Illuminate\Support\Facades\Cache;
 
 class RekomendasiMenuService
 {
@@ -15,6 +18,7 @@ class RekomendasiMenuService
      */
     public function getFaktorPorsi(float $usiaBulan): float
     {
+        // TODO-AHLI-GIZI: rasio faktor porsi (1.0 / 1.5 / 2.2) perlu ditinjau terhadap R6 (200:300:550 kkal/hari)
         if ($usiaBulan < 9.0) {
             return 1.0;
         }
@@ -271,6 +275,7 @@ class RekomendasiMenuService
 
         foreach ($resepList as $r) {
             $adaAlergen = false;
+            $mengandungMadu = false;
             $mengandungHewani = false;
             $totalBiayaResep = 0.0;
             $detailBahan = [];
@@ -285,6 +290,10 @@ class RekomendasiMenuService
                 if ($food->alergen && in_array(strtolower($food->alergen), array_map('strtolower', $alergi))) {
                     $adaAlergen = true;
                     break;
+                }
+
+                if ($food->mengandung_madu ?? false) {
+                    $mengandungMadu = true;
                 }
 
                 if ($food->hewani) {
@@ -304,10 +313,13 @@ class RekomendasiMenuService
                     'biaya' => round($biayaBahan),
                     'harga_100g' => $hargaPer100g,
                     'hewani' => $food->hewani,
+                    'mengandung_telur' => (bool) ($food->mengandung_telur ?? false),
+                    'mengandung_kacang_utuh' => (bool) ($food->mengandung_kacang_utuh ?? false),
                 ];
             }
 
-            if ($adaAlergen) {
+            // R10: madu tidak untuk anak < 12 bulan
+            if ($adaAlergen || ($usiaBulan < 12.0 && $mengandungMadu)) {
                 continue;
             }
 
@@ -318,6 +330,7 @@ class RekomendasiMenuService
                 'hewani' => $mengandungHewani,
                 'biaya' => round($totalBiayaResep),
                 'bahan' => $detailBahan,
+                'gizi' => (new GiziMenuService)->hitungResep($r, $faktor),
             ];
         }
 
@@ -362,10 +375,12 @@ class RekomendasiMenuService
                             if ($totalTrio <= $nominalAnggaran) {
                                 // Urutkan hewani di awal (Makan Pagi/Siang)
                                 usort($trio, fn ($a, $b) => ($b['hewani'] <=> $a['hewani']) ?: ($b['biaya'] <=> $a['biaya']));
+                                $giziService = new GiziMenuService;
                                 $kombinasiValid[] = [
                                     'menu' => $trio,
                                     'total' => $totalTrio,
                                     'ids' => [$trio[0]['id'], $trio[1]['id'], $trio[2]['id']],
+                                    'gizi_hari' => $giziService->hitungHari($trio, $child, $usiaBulan),
                                 ];
                             }
                         }
@@ -376,8 +391,7 @@ class RekomendasiMenuService
             if (empty($kombinasiValid)) {
                 $menuHarian = $menuMinimum;
             } else {
-                // Prioritaskan menu paling padat/bervariasi yang masih masuk dalam anggaran
-                usort($kombinasiValid, fn ($a, $b) => $b['total'] <=> $a['total']);
+                $kombinasiValid = $this->peringkatKombinasi($kombinasiValid, $this->resepSeringDitolakIds($child));
 
                 // Pilih variasi yang berbeda signifikan untuk tombol "Variasi Menu Lain"
                 $variasiTerpilih = [$kombinasiValid[0]];
@@ -433,6 +447,313 @@ class RekomendasiMenuService
             'minimal_hewani' => $minimalHewani,
             'alergi' => $alergi,
             'belanja_warung' => $belanjaWarung,
+            'gizi' => (new GiziMenuService)->hitungHari($menuHarian, $child, $usiaBulan),
         ];
+    }
+
+    /**
+     * Ambil ID resep yang ditolak >= 3 kali dalam 14 hari terakhir (// HEURISTIK).
+     *
+     * @return array<int, int>
+     */
+    private function resepSeringDitolakIds(Child $child): array
+    {
+        if (! $child->exists) {
+            return [];
+        }
+
+        return FoodLog::query()
+            ->where('child_id', $child->id)
+            ->where('porsi_habis', 'menolak')
+            ->whereNotNull('recipe_id')
+            ->whereDate('tanggal', '>=', now()->subDays(14)->toDateString())
+            ->selectRaw('recipe_id, COUNT(*) as jml')
+            ->groupBy('recipe_id')
+            ->having('jml', '>=', 3)
+            ->pluck('recipe_id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+    }
+
+    /**
+     * Peringkat kombinasi menu harian:
+     * (a) memenuhi pangan hewani (R3, R4);
+     * (b) tidak berisi resep yang sering ditolak (>= 3x dalam 14 hari) // HEURISTIK;
+     * (c) skor keragaman WHO lebih tinggi (R2);
+     * (d) persen energi terhadap target R6 dalam batas config('gizi.heuristik');
+     * (e) biaya lebih rendah.
+     *
+     * @param  array<int, array<string, mixed>>  $kombinasi
+     * @param  array<int, int>  $resepDitolakIds
+     * @return array<int, array<string, mixed>>
+     */
+    public function peringkatKombinasi(array $kombinasi, array $resepDitolakIds = []): array
+    {
+        $minPersen = (float) config('gizi.heuristik.energi_persen_min', 80); // HEURISTIK
+        $maxPersen = (float) config('gizi.heuristik.energi_persen_max', 130); // HEURISTIK
+
+        usort($kombinasi, function (array $a, array $b) use ($minPersen, $maxPersen, $resepDitolakIds): int {
+            $ga = $a['gizi_hari'] ?? [];
+            $gb = $b['gizi_hari'] ?? [];
+
+            $hewaniA = (bool) ($ga['flag_pangan_hewani'] ?? false);
+            $hewaniB = (bool) ($gb['flag_pangan_hewani'] ?? false);
+            if ($hewaniA !== $hewaniB) {
+                return $hewaniB <=> $hewaniA;
+            }
+
+            if (! empty($resepDitolakIds)) {
+                $tolakA = count(array_intersect($a['ids'] ?? [], $resepDitolakIds));
+                $tolakB = count(array_intersect($b['ids'] ?? [], $resepDitolakIds));
+                if ($tolakA !== $tolakB) {
+                    return $tolakA <=> $tolakB; // HEURISTIK: bobot lebih rendah tanpa menyembunyikan
+                }
+            }
+
+            $skorA = (int) ($ga['skor_keragaman'] ?? 0);
+            $skorB = (int) ($gb['skor_keragaman'] ?? 0);
+            if ($skorA !== $skorB) {
+                return $skorB <=> $skorA;
+            }
+
+            $persenA = $ga['persen_target_energi'] ?? null;
+            $persenB = $gb['persen_target_energi'] ?? null;
+            $inRangeA = $persenA !== null && $persenA >= $minPersen && $persenA <= $maxPersen;
+            $inRangeB = $persenB !== null && $persenB >= $minPersen && $persenB <= $maxPersen;
+            if ($inRangeA !== $inRangeB) {
+                return $inRangeB <=> $inRangeA;
+            }
+
+            return ($a['total'] ?? 0) <=> ($b['total'] ?? 0);
+        });
+
+        return $kombinasi;
+    }
+
+    /**
+     * Susun rencana menu 7 hari (3 menu/hari) dengan algoritma greedy (maks 30 kandidat/hari),
+     * pembatasan pengulangan resep, agregasi belanja mingguan, dan cache 24 jam.
+     *
+     * @return array<string, mixed>
+     */
+    public function susunRencanaMingguan(
+        Child $anak,
+        float $usiaBulan,
+        string $level,
+        ?int $anggaranHarian = null,
+        int $rotasi = 0
+    ): array {
+        if ($usiaBulan < 6.0 || $level === 'merah') {
+            return [
+                'tersedia' => false,
+                'alasan' => $level === 'merah' ? 'mode_rujukan' : 'usia_kurang_6_bulan',
+                'hari' => [],
+                'peringatan' => [],
+            ];
+        }
+
+        $versiHarga = (string) (FoodPrice::max('updated_at') ?? '0');
+        $versiResep = (string) (RecipeTemplate::max('updated_at') ?? '0');
+        $versiData = md5($versiHarga.'|'.$versiResep.'|'.$rotasi);
+        $usiaBulat = round($usiaBulan, 1);
+        $cacheKey = "rencana_mingguan:{$anak->id}:{$usiaBulat}:{$level}:".($anggaranHarian ?? 'auto').":{$versiData}";
+
+        return Cache::remember($cacheKey, now()->addHours(24), function () use ($anak, $usiaBulan, $level, $anggaranHarian, $rotasi): array {
+            $nominalAnggaran = $anggaranHarian ?? (int) ($anak->budget->nominal_harian ?? 15000);
+            $alergi = $anak->alergi ?? [];
+            $faktor = $this->getFaktorPorsi($usiaBulan);
+            $minimalHewani = ($level === 'kuning' || $level === 'merah') ? 2 : 1;
+            $giziService = new GiziMenuService;
+
+            $semuaResep = RecipeTemplate::with(['ingredients.food.prices'])
+                ->where('status_validasi', true)
+                ->get();
+
+            $kandidatResep = [];
+            foreach ($semuaResep as $r) {
+                $adaAlergi = false;
+                $mengandungMadu = false;
+                $mengandungHewani = false;
+                $totalBiayaResep = 0;
+                $detailBahan = [];
+
+                foreach ($r->ingredients as $ing) {
+                    $food = $ing->food;
+                    if (! $food) {
+                        continue;
+                    }
+                    if (! empty($food->alergen) && in_array($food->alergen, $alergi, true)) {
+                        $adaAlergi = true;
+                        break;
+                    }
+                    if ($food->mengandung_madu ?? false) {
+                        $mengandungMadu = true;
+                    }
+                    if ($food->mengandung_madu ?? false) {
+                        $mengandungMadu = true;
+                    }
+
+                    if ($food->hewani) {
+                        $mengandungHewani = true;
+                    }
+                    $gramAktual = round($ing->gram_dasar_6_8_bulan * $faktor, 1);
+                    $hargaPer100g = $food->prices->where('wilayah', 'nasional')->first()?->harga_per_100g ?? 0;
+                    $biayaBahan = ($gramAktual / 100) * $hargaPer100g;
+                    $totalBiayaResep += $biayaBahan;
+
+                    $detailBahan[] = [
+                        'food_id' => $food->id,
+                        'kode' => $food->kode,
+                        'nama' => $food->nama,
+                        'gram' => $gramAktual,
+                        'urt' => $ing->urt,
+                        'harga_100g' => $hargaPer100g,
+                        'satuan_eceran' => $food->satuan_eceran ?? null,
+                        'gram_per_eceran' => (float) ($food->gram_per_eceran ?? 100),
+                        'harga_per_eceran' => (int) ($food->harga_per_eceran ?? 0),
+                        'stok_dapur' => (bool) ($food->stok_dapur ?? false),
+                        'biaya' => round($biayaBahan),
+                        'kelompok_who' => $food->kelompok_who,
+                        'mengandung_telur' => (bool) ($food->mengandung_telur ?? false),
+                        'mengandung_kacang_utuh' => (bool) ($food->mengandung_kacang_utuh ?? false),
+                    ];
+                }
+
+                // R10: madu tidak untuk anak < 12 bulan
+                if ($adaAlergi || ($usiaBulan < 12.0 && $mengandungMadu)) {
+                    continue;
+                }
+
+                $kandidatResep[] = [
+                    'id' => $r->id,
+                    'nama' => $r->nama,
+                    'langkah' => $r->langkah,
+                    'hewani' => $mengandungHewani,
+                    'biaya' => round($totalBiayaResep),
+                    'bahan' => $detailBahan,
+                    'gizi' => $giziService->hitungResep($r, $faktor),
+                ];
+            }
+
+            $hewaniPool = array_values(array_filter($kandidatResep, fn ($r) => $r['hewani']));
+            $nabatiPool = array_values(array_filter($kandidatResep, fn ($r) => ! $r['hewani']));
+            usort($hewaniPool, fn ($a, $b) => $a['biaya'] <=> $b['biaya']);
+            usort($nabatiPool, fn ($a, $b) => $a['biaya'] <=> $b['biaya']);
+            $hewaniTop = array_slice($hewaniPool, 0, 15);
+            $nabatiTop = array_slice($nabatiPool, 0, 15);
+            $pool = array_merge($hewaniTop, $nabatiTop);
+
+            $peringatan = [];
+            if (count($kandidatResep) < 3) {
+                $peringatan[] = 'Jumlah resep yang sesuai usia dan alergi terlalu sedikit untuk variasi 7 hari penuh.';
+            }
+
+            $pakaiCount = [];
+            $kemarinIds = [];
+            $kombinasiKelompokTerpakai = [];
+            $hariList = [];
+            $semuaMenuMingguan = [];
+
+            for ($h = 1; $h <= 7; $h++) {
+                $kandidatHari = [];
+                $poolCount = count($pool);
+                $step = max(1, (int) floor($poolCount / 10));
+
+                for ($i = 0; $i < $poolCount && count($kandidatHari) < 30; $i++) {
+                    for ($j = $i + 1; $j < $poolCount && count($kandidatHari) < 30; $j += $step) {
+                        for ($k = $j + 1; $k < $poolCount && count($kandidatHari) < 30; $k += $step) {
+                            $trio = [$pool[$i], $pool[$j], $pool[$k]];
+                            $ids = [$trio[0]['id'], $trio[1]['id'], $trio[2]['id']];
+
+                            // Cek batas pengulangan maks 2x per 7 hari & tidak berturut-turut
+                            $melanggar = false;
+                            foreach ($ids as $rid) {
+                                if (($pakaiCount[$rid] ?? 0) >= 2 || in_array($rid, $kemarinIds, true)) {
+                                    $melanggar = true;
+                                    break;
+                                }
+                            }
+                            if ($melanggar) {
+                                continue;
+                            }
+
+                            $jmlHewani = ($trio[0]['hewani'] ? 1 : 0) + ($trio[1]['hewani'] ? 1 : 0) + ($trio[2]['hewani'] ? 1 : 0);
+                            if ($jmlHewani < $minimalHewani) {
+                                continue;
+                            }
+
+                            $giziHari = $giziService->hitungHari($trio, $anak, $usiaBulan);
+                            $kombKey = implode(',', $giziHari['kelompok_ada']);
+
+                            $kandidatHari[] = [
+                                'menu' => $trio,
+                                'total' => $trio[0]['biaya'] + $trio[1]['biaya'] + $trio[2]['biaya'],
+                                'ids' => $ids,
+                                'gizi_hari' => $giziHari,
+                                'ulang_kelompok' => in_array($kombKey, $kombinasiKelompokTerpakai, true),
+                                'komb_key' => $kombKey,
+                            ];
+                        }
+                    }
+                }
+
+                // Fallback jika aturan ketat tidak menghasilkan kandidat
+                if (empty($kandidatHari) && count($kandidatResep) >= 3) {
+                    $peringatan[] = "Hari ke-{$h}: variasi dibatasi karena jumlah resep terbatas.";
+                    $trio = array_slice($kandidatResep, 0, 3);
+                    $kandidatHari[] = [
+                        'menu' => $trio,
+                        'total' => $trio[0]['biaya'] + $trio[1]['biaya'] + $trio[2]['biaya'],
+                        'ids' => [$trio[0]['id'], $trio[1]['id'], $trio[2]['id']],
+                        'gizi_hari' => $giziService->hitungHari($trio, $anak, $usiaBulan),
+                        'ulang_kelompok' => false,
+                        'komb_key' => '',
+                    ];
+                } elseif (empty($kandidatHari)) {
+                    $peringatan[] = "Hari ke-{$h}: tidak ada kombinasi menu yang tersedia.";
+
+                    continue;
+                }
+
+                // Utamakan yang tidak mengulang kombinasi kelompok persis sama
+                usort($kandidatHari, fn ($a, $b) => $a['ulang_kelompok'] <=> $b['ulang_kelompok']);
+                $kandidatHari = $this->peringkatKombinasi($kandidatHari);
+                $terpilih = $kandidatHari[$rotasi % count($kandidatHari)];
+
+                foreach ($terpilih['ids'] as $rid) {
+                    $pakaiCount[$rid] = ($pakaiCount[$rid] ?? 0) + 1;
+                }
+                $kemarinIds = $terpilih['ids'];
+                if ($terpilih['komb_key'] !== '') {
+                    $kombinasiKelompokTerpakai[] = $terpilih['komb_key'];
+                }
+
+                $semuaMenuMingguan = array_merge($semuaMenuMingguan, $terpilih['menu']);
+                $hariList[] = [
+                    'hari_ke' => $h,
+                    'menu' => $terpilih['menu'],
+                    'total_biaya' => $terpilih['total'],
+                    'melebihi_anggaran' => $terpilih['total'] > $nominalAnggaran,
+                    'gizi' => $terpilih['gizi_hari'],
+                ];
+            }
+
+            $totalSkor = array_sum(array_map(fn ($d) => $d['gizi']['skor_keragaman'] ?? 0, $hariList));
+            $jumlahHari = count($hariList);
+            $rataSkor = $jumlahHari > 0 ? round($totalSkor / $jumlahHari, 1) : 0.0;
+            $hariCapai5 = count(array_filter($hariList, fn ($d) => ($d['gizi']['skor_keragaman'] ?? 0) >= 5));
+
+            $belanjaMingguan = $this->susunBelanjaWarung($semuaMenuMingguan);
+
+            return [
+                'tersedia' => true,
+                'hari' => $hariList,
+                'rata_skor_keragaman' => $rataSkor,
+                'hari_mencapai_5_kelompok' => $hariCapai5,
+                'belanja_mingguan' => $belanjaMingguan,
+                'anggaran_harian' => $nominalAnggaran,
+                'peringatan' => array_values(array_unique($peringatan)),
+            ];
+        });
     }
 }
