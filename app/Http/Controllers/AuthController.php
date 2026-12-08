@@ -71,8 +71,14 @@ class AuthController extends Controller
         ])->onlyInput('email');
     }
 
-    public function showRegister(): View
+    public function showRegister(): View|RedirectResponse
     {
+        if (Auth::check()) {
+            return Auth::user()->isAdmin()
+                ? redirect()->route('admin.dashboard')
+                : redirect()->route('dashboard');
+        }
+
         return view('auth.register');
     }
 
@@ -106,8 +112,14 @@ class AuthController extends Controller
         return redirect()->route('dashboard')->with('success', 'Akun berhasil dibuat! Silakan daftarkan anak Anda.');
     }
 
-    public function showForgotPassword(): View
+    public function showForgotPassword(): View|RedirectResponse
     {
+        if (Auth::check()) {
+            return Auth::user()->isAdmin()
+                ? redirect()->route('admin.dashboard')
+                : redirect()->route('dashboard');
+        }
+
         return view('auth.forgot-password');
     }
 

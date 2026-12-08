@@ -94,8 +94,9 @@
     </svg>
     <div class="wrap">
         @if(!empty($dataBasi))
-            <div class="warn" role="alert" style="margin-bottom:1.2rem;">
-                <b>Perhatian:</b> Data pengukuran sudah lama ({{ $hariSejakUkur }} hari). Ukur ulang di Posyandu agar status dan rekomendasi akurat.
+            <div class="warn" role="alert" style="margin-bottom:1.2rem;display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;">
+                <span><b>Perhatian:</b> Data pengukuran sudah lama ({{ $hariSejakUkur }} hari). Ukur ulang di Posyandu agar status dan rekomendasi akurat.</span>
+                <a href="{{ route('anak.index') }}#catatan-pengukuran" class="btn sm">Ukur Ulang Sekarang</a>
             </div>
         @endif
         <h2>Status gizi</h2>
@@ -211,7 +212,12 @@
                         <polyline points="{{ implode(' ', array_map(fn($p) => round($p[0],1).','.round($p[1],1), $childPts)) }}" fill="none" stroke="var(--p)" stroke-width="3.5"/>
                         @foreach($childPts as $cp)
                             @php $msItem = $cp[2]; @endphp
-                            <circle cx="{{ round($cp[0], 1) }}" cy="{{ round($cp[1], 1) }}" r="6" fill="var(--p)" stroke="#fff" stroke-width="2">
+                            <circle class="chart-pt" tabindex="0"
+                                cx="{{ round($cp[0], 1) }}" cy="{{ round($cp[1], 1) }}" r="6"
+                                fill="var(--p)" stroke="#fff" stroke-width="2"
+                                data-pt-date="{{ $msItem->tanggal->format('d/m/Y') }}"
+                                data-pt-val="{{ $isBB ? $msItem->bb . ' kg' : $msItem->tb . ' cm' }}"
+                                data-pt-kat="{{ $msItem->nutritionStatus?->kategori ?? '-' }}">
                                 <title>{{ $msItem->tanggal->format('d/m/Y') }}: {{ $isBB ? $msItem->bb . ' kg' : $msItem->tb . ' cm' }}</title>
                             </circle>
                         @endforeach
@@ -229,6 +235,27 @@
                     <span><strong style="color:var(--y);">- -</strong> &plusmn;2 SD (Batas waspada)</span>
                     <span><strong style="color:var(--r);">- -</strong> -3 SD (Batas rujukan)</span>
                 </div>
+                <div id="chartPointDetail" class="chart-point-info" aria-live="polite">
+                    <span>Sentuh atau arahkan kursor ke titik pengukuran untuk melihat detail.</span>
+                </div>
+                <script>
+                    (function () {
+                        const detail = document.getElementById('chartPointDetail');
+                        const pts = document.querySelectorAll('.chart-pt');
+                        function showPt(el) {
+                            if (!detail) return;
+                            const d = el.dataset.ptDate || '';
+                            const v = el.dataset.ptVal || '';
+                            const k = el.dataset.ptKat || '';
+                            detail.innerHTML = `<span><strong>${d}</strong> &middot; <strong>${v}</strong></span><span style="color:var(--mu);">${k}</span>`;
+                        }
+                        pts.forEach((pt) => {
+                            pt.addEventListener('mouseenter', () => showPt(pt));
+                            pt.addEventListener('click', () => showPt(pt));
+                            pt.addEventListener('focus', () => showPt(pt));
+                        });
+                    })();
+                </script>
             </div>
         </div>
     </div>
@@ -243,12 +270,22 @@
         <h2>Rencana makan si kecil</h2>
         <div class="grid g3" style="margin-top:1.2rem">
             <div class="card">
-                <h3>Anggaran harian</h3>
+                @php
+                    $dashPeriode = session('anggaran_periode', 'harian');
+                    $dashAnggaranVal = $dashPeriode === 'mingguan' ? $budgetNominal * 7 : $budgetNominal;
+                @endphp
+                <h3>Anggaran {{ $dashPeriode === 'mingguan' ? 'mingguan' : 'harian' }}</h3>
                 <form action="{{ route('anggaran.update') }}" method="POST">
                     @csrf
                     <input type="hidden" name="child_id" value="{{ $child->id }}">
                     <label for="nominal_harian">Tentukan sendiri (Rp)</label>
-                    <input id="nominal_harian" name="nominal_harian" type="number" step="100" min="0" value="{{ $budgetNominal }}">
+                    <div style="display:flex;gap:.4rem;margin:.2rem 0 .8rem;">
+                        <select name="periode" aria-label="Periode anggaran" style="margin:0;width:auto;">
+                            <option value="harian" {{ $dashPeriode !== 'mingguan' ? 'selected' : '' }}>Per Hari</option>
+                            <option value="mingguan" {{ $dashPeriode === 'mingguan' ? 'selected' : '' }}>Per Minggu</option>
+                        </select>
+                        <input id="nominal_harian" name="nominal_harian" type="number" step="100" min="0" value="{{ $dashAnggaranVal }}" style="margin:0;flex:1;">
+                    </div>
                     <button type="submit" class="btn sm" style="width:100%;margin-bottom:.5rem;">Simpan Anggaran</button>
                 </form>
                 <a href="{{ route('resep.index') }}" class="btn sm o" style="width:100%;text-align:center;">Lihat menu MPASI</a>
@@ -284,10 +321,18 @@
                 @if(!empty($reminders) && $reminders->isNotEmpty())
                     <div style="display:grid;gap:.65rem;margin-top:.75rem;">
                         @foreach($reminders as $rem)
+                            @php
+                                $selisihHari = (int) today()->diffInDays($rem->jatuh_tempo->copy()->startOfDay(), false);
+                            @endphp
                             <div class="surface-box" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
                                 <div>
                                     <strong>{{ strtoupper(str_replace('_', ' ', $rem->jenis)) }}</strong>
                                     <span class="tag">{{ $rem->jatuh_tempo->format('d/m/Y') }}</span>
+                                    @if($selisihHari < 0)
+                                        <span class="tag" style="background:var(--r);color:#fff;">Terlambat {{ abs($selisihHari) }} hari</span>
+                                    @elseif($selisihHari === 0)
+                                        <span class="tag" style="background:var(--y);color:#fff;">Hari ini</span>
+                                    @endif
                                     <div style="font-size:.86rem;color:var(--mu);margin-top:.2rem;">{{ $rem->catatan }}</div>
                                 </div>
                                 <div style="display:flex;gap:.4rem;">

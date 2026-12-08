@@ -5,6 +5,12 @@
 @section('content')
 <section class="hero" style="padding-bottom:2rem">
     <div class="wrap" style="grid-template-columns:1fr">
+        <div>
+            <a href="{{ route('dashboard') }}" class="back-link">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+                Kembali ke Dashboard
+            </a>
+        </div>
         <h1>Data Anak & Pengukuran</h1>
         <p>Lengkapi profil si kecil untuk pemantauan kurva pertumbuhan dan penyesuaian menu MP-ASI.</p>
     </div>
@@ -91,7 +97,7 @@
             </div>
 
             {{-- Form Input Pengukuran --}}
-            <div class="card">
+            <div class="card" id="catatan-pengukuran">
                 <h2>Catat Pengukuran Baru</h2>
                 @if(!$child)
                     <p style="color:var(--mu);margin-top:1rem;">Simpan profil anak terlebih dahulu sebelum mencatat hasil timbang BB dan ukur TB.</p>
@@ -161,7 +167,12 @@
                     <tbody>
                         @foreach($child->measurements as $ms)
                             <tr>
-                                <td>{{ $ms->tanggal->format('d/m/Y') }}</td>
+                                <td>
+                                    {{ $ms->tanggal->format('d/m/Y') }}
+                                    @if($loop->last)
+                                        <span class="tag h">Terbaru</span>
+                                    @endif
+                                </td>
                                 <td><b>{{ $ms->bb }} kg</b></td>
                                 <td><b>{{ $ms->tb }} cm</b></td>
                                 <td>{{ ucfirst($ms->cara_ukur) }}</td>
@@ -237,6 +248,11 @@
     function switchTheme(t) {
         document.documentElement.dataset.t = t;
     }
+    @if(session('perlu_verifikasi') || $errors->has('perlu_verifikasi'))
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('catatan-pengukuran')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+    @endif
 </script>
 @endsection
 

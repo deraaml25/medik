@@ -69,10 +69,12 @@ function initResepBook() {
 
     let pageFlip = null;
     let showAllPages = false;
+    let currentBookPage = 0;
 
     const updateUI = (pageIndex) => {
         const total = pages.length;
         const current = Math.max(0, Math.min(pageIndex, total - 1));
+        currentBookPage = current;
 
         if (indicator) {
             indicator.textContent = `Halaman ${current + 1} dari ${total}`;
@@ -126,7 +128,77 @@ function initResepBook() {
             updateUI(e.data);
         });
 
-        updateUI(0);
+        let startPage = 0;
+        try {
+            const saved = sessionStorage.getItem('suapsehat_book_page');
+            if (saved !== null) {
+                const parsed = parseInt(saved, 10);
+                if (Number.isFinite(parsed) && parsed >= 0 && parsed < pages.length) {
+                    startPage = parsed;
+                }
+                sessionStorage.removeItem('suapsehat_book_page');
+            }
+        } catch {
+            // Abaikan
+        }
+
+        if (startPage > 0) {
+            pageFlip.flip(startPage);
+        } else {
+            updateUI(0);
+        }
+    };
+
+    bookEl.querySelectorAll('form').forEach((f) => {
+        f.addEventListener('submit', () => {
+            try {
+                sessionStorage.setItem('suapsehat_book_page', String(currentBookPage));
+            } catch {
+                // Abaikan
+            }
+        });
+    });
+
+    window.copyShoppingList = async (cardSelector, headingText) => {
+        const card = document.querySelector(cardSelector);
+        if (!card) return;
+        const rows = Array.from(card.querySelectorAll('.shop-row'));
+        const lines = [headingText];
+        rows.forEach((row) => {
+            const cb = row.querySelector('.shop-check');
+            const titleEl = row.querySelector('.shop-row-title');
+            const priceEl = row.querySelector('.shop-price');
+            const mark = cb?.checked ? '[x]' : '[ ]';
+            const text = (titleEl?.innerText || '').replace(/\s+/g, ' ').trim();
+            const price = (priceEl?.innerText || '').trim();
+            lines.push(`${mark} ${text} (${price})`);
+        });
+        try {
+            await navigator.clipboard.writeText(lines.join('\n'));
+            if (typeof window.toast === 'function') {
+                window.toast('Daftar belanja disalin ke clipboard!');
+            }
+        } catch {
+            if (typeof window.toast === 'function') {
+                window.toast('Gagal menyalin otomatis. Silakan salin manual.');
+            }
+        }
+    };
+
+    window.resetShoppingList = (cardSelector) => {
+        const card = document.querySelector(cardSelector);
+        if (!card) return;
+        card.querySelectorAll('.shop-check[data-shop-key]').forEach((cb) => {
+            cb.checked = false;
+            try {
+                localStorage.removeItem(`suapsehat_shop:${cb.dataset.shopKey}`);
+            } catch {
+                // Abaikan
+            }
+        });
+        if (typeof window.toast === 'function') {
+            window.toast('Centangan daftar belanja direset.');
+        }
     };
 
     window.openBookPage = (menuIdx) => {

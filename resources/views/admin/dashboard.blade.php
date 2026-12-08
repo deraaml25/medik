@@ -28,10 +28,10 @@
                     <span style="color:var(--r)">{{ $sebaranStatus['merah'] }}</span>
                 </big>
             </div>
-            <div class="card chip">
+            <a href="{{ route('admin.validasi') }}" class="card chip" style="text-decoration:none;color:inherit;">
                 <small>Resep Tervalidasi</small>
                 <big>{{ $resepTervalidasi }} / {{ $totalResep }}</big>
-            </div>
+            </a>
         </div>
 
         <div class="card" style="margin-top:1.5rem">
@@ -53,7 +53,7 @@
                         <tr>
                             <td>{{ $log->waktu->format('d/m/Y H:i') }}</td>
                             <td>{{ $log->user ? $log->user->name : 'Sistem' }}</td>
-                            <td><b>{{ $log->aksi }}</b></td>
+                            <td><span class="tag {{ str_contains(strtolower($log->aksi), 'validasi') ? 'h' : '' }}">{{ $log->aksi }}</span></td>
                             <td>{{ $log->objek }}</td>
                             <td>{{ $log->detail }}</td>
                         </tr>

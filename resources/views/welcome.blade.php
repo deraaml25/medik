@@ -45,17 +45,19 @@
             <label for="pw">Kata sandi</label>
             <div class="pw-wrap">
                 <input id="pw" name="password" type="password" autocomplete="current-password" required>
-                <button type="button" class="pw-toggle" onclick="togglePassword('pw', this)" aria-pressed="false" aria-label="Tampilkan atau sembunyikan kata sandi">Lihat</button>
+                <button type="button" class="pw-toggle" onclick="togglePassword('pw', this)" aria-pressed="false" aria-label="Tampilkan kata sandi">
+                    @include('partials.eye-icon')
+                </button>
             </div>
 
             <p style="text-align:right;margin:-.3rem 0 .9rem;font-size:.85rem;">
-                <a href="{{ route('password.request') }}" style="color:var(--p);font-weight:700;">Lupa password?</a>
+                <a href="{{ route('password.request') }}" class="auth-link">Lupa password?</a>
             </p>
 
             <button type="submit" class="btn" style="width:100%">Masuk</button>
 
-            <p style="text-align:center;margin-top:1rem;font-size:.9rem;">
-                Belum punya akun? <a href="{{ route('register') }}" style="color:var(--p);font-weight:700;">Daftar Akun Baru</a>
+            <p class="auth-footer">
+                Belum punya akun? <a href="{{ route('register') }}" class="auth-link">Daftar Akun Baru</a>
             </p>
         </form>
     </div>

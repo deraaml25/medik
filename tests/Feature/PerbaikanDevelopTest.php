@@ -163,4 +163,18 @@ class PerbaikanDevelopTest extends TestCase
             }
         }
     }
+
+    public function test_halaman_register_menampilkan_ikon_mata_tombol_kembali_dan_redirect_bila_sudah_login(): void
+    {
+        $guestRes = $this->get('/register');
+        $guestRes->assertOk();
+        $guestRes->assertSee('Kembali ke Masuk');
+        $guestRes->assertSee('auth-scene');
+        $guestRes->assertSee('data-eye-open', false);
+        $guestRes->assertDontSee('>Lihat</button>', false);
+
+        $user = User::factory()->create(['role' => 'ortu']);
+        $this->actingAs($user)->get('/register')->assertRedirect('/dashboard');
+        $this->actingAs($user)->get('/lupa-password')->assertRedirect('/dashboard');
+    }
 }

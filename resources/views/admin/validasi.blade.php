@@ -5,6 +5,12 @@
 @section('content')
 <section class="hero" style="padding-bottom:2rem">
     <div class="wrap" style="grid-template-columns:1fr">
+        <div>
+            <a href="{{ route('admin.dashboard') }}" class="back-link">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+                Kembali ke Ringkasan
+            </a>
+        </div>
         <h1>Validasi Resep oleh Ahli Gizi</h1>
         <p>Hanya resep yang dicentang tervalidasi yang akan direkomendasikan pada susunan menu makan orang tua.</p>
     </div>
@@ -18,7 +24,10 @@
         <form action="{{ route('admin.validasi.update') }}" method="POST">
             @csrf
             <div class="card">
-                <h2>Daftar Template Resep MPASI</h2>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;">
+                    <h2>Daftar Template Resep MPASI</h2>
+                    <button type="submit" class="btn sm">Simpan Status Validasi</button>
+                </div>
                 <div class="filter-bar">
                     <input type="search" id="filterResepNama" placeholder="Cari nama resep atau bahan..." aria-label="Cari resep">
                     <select id="filterResepStatus" aria-label="Filter status validasi">
@@ -26,6 +35,8 @@
                         <option value="valid">Tervalidasi</option>
                         <option value="unvalid">Belum Tervalidasi</option>
                     </select>
+                    <button type="button" id="btnCheckVisible" class="btn o sm">Centang Terlihat</button>
+                    <button type="button" id="btnUncheckVisible" class="btn o sm">Kosongkan Terlihat</button>
                 </div>
                 <div class="table-scroll">
                 <table style="margin-top:1rem" id="tabelValidasiResep">
@@ -128,6 +139,22 @@
         }
         searchEl?.addEventListener('input', applyFilter);
         statusEl?.addEventListener('change', applyFilter);
+        document.getElementById('btnCheckVisible')?.addEventListener('click', () => {
+            rows.forEach((tr) => {
+                if (tr.style.display !== 'none') {
+                    const cb = tr.querySelector('input[type="checkbox"]');
+                    if (cb) cb.checked = true;
+                }
+            });
+        });
+        document.getElementById('btnUncheckVisible')?.addEventListener('click', () => {
+            rows.forEach((tr) => {
+                if (tr.style.display !== 'none') {
+                    const cb = tr.querySelector('input[type="checkbox"]');
+                    if (cb) cb.checked = false;
+                }
+            });
+        });
     })();
 </script>
 @endsection

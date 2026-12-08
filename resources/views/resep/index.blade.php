@@ -5,6 +5,12 @@
 @section('content')
 <section class="hero" style="padding-bottom:2rem">
     <div class="wrap" style="grid-template-columns:1fr">
+        <div>
+            <a href="{{ route('dashboard') }}" class="back-link">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+                Kembali ke Dashboard
+            </a>
+        </div>
         <h1>Resep MPASI</h1>
         <p>Menu harian seimbang dari pangan lokal, disusun sesuai usia, status gizi, pantangan alergi, dan batas anggaran keluarga.</p>
     </div>
@@ -443,7 +449,7 @@
                     $bahanSegar = array_filter($dataResep['belanja_warung']['items'], fn ($i) => !$i['stok_dapur']);
                     $stokDapur = array_filter($dataResep['belanja_warung']['items'], fn ($i) => $i['stok_dapur']);
                 @endphp
-                <div class="shop-card">
+                <div class="shop-card" id="shopCardHarian">
                     <div class="shop-head">
                         <div class="shop-head-left">
                             <div class="shop-blob" aria-hidden="true">
@@ -463,6 +469,10 @@
                             <small>Estimasi Uang Belanja</small>
                             <big>Rp {{ number_format($dataResep['belanja_warung']['total_belanja_warung'], 0, ',', '.') }}</big>
                         </div>
+                    </div>
+                    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem;">
+                        <button type="button" class="btn o sm" onclick="copyShoppingList('#shopCardHarian', 'Belanja Warung Hari Ini (SUAP SEHAT):')">Salin Daftar Belanja</button>
+                        <button type="button" class="btn o sm" onclick="resetShoppingList('#shopCardHarian')">Reset Centangan</button>
                     </div>
 
                     @if(count($bahanSegar) > 0)
@@ -659,10 +669,42 @@
                                 </div>
                             @endforeach
 
+                            {{-- Halaman ke-8 agar spread 2 halaman desktop simetris --}}
+                            <div class="stf-page book-page right">
+                                <div>
+                                    <div class="book-header">
+                                        <span class="tag h">Ringkasan 7 Hari</span>
+                                        <span class="book-page-num">Panduan Mingguan</span>
+                                    </div>
+                                    <h3 class="book-title">Ringkasan Rencana Mingguan</h3>
+                                    <div class="book-meta">
+                                        <span>Rata-rata {{ $rencanaMingguan['rata_skor_keragaman'] }}/8 kelompok</span>
+                                        <span>{{ $rencanaMingguan['hari_mencapai_5_kelompok'] }}/7 hari &ge; 5 kelompok</span>
+                                    </div>
+                                    <p style="font-size:.9rem;line-height:1.55;">
+                                        Rencana 7 hari membatasi pengulangan resep agar anak mengenal beragam rasa dan sumber zat gizi lokal tanpa melebihi anggaran keluarga.
+                                    </p>
+                                    @if(!empty($rencanaMingguan['peringatan']))
+                                        <div class="tip-warn-box">
+                                            <strong>Catatan variasi:</strong>
+                                            <ul style="margin:.25rem 0 0;padding-left:1.1rem;">
+                                                @foreach($rencanaMingguan['peringatan'] as $warnTxt)
+                                                    <li>{{ $warnTxt }}</li>
+                                                @endforeach
+                                            </ul>
+                                        </div>
+                                    @endif
+                                    <div class="book-tip" style="margin-top:.85rem;">
+                                        <b>Tips Praktis Belanja:</b> Bahan segar seperti sayuran dan ikan sebaiknya dibeli per 2–3 hari agar tetap segar saat diolah.
+                                    </div>
+                                </div>
+                                <button type="button" class="btn sm" onclick="switchResepTab('hari_ini')">Kembali ke Buku Hari Ini</button>
+                            </div>
+
                         </div>
                         <div class="resep-book-controls">
                             <button type="button" id="btn7Prev" class="btn o sm">&larr; Hari Sebelumnya</button>
-                            <span id="resep7PageIndicator" class="resep-book-indicator">Halaman 1 dari 7</span>
+                            <span id="resep7PageIndicator" class="resep-book-indicator">Halaman 1 dari 8</span>
                             <button type="button" id="btn7Next" class="btn o sm">Hari Berikutnya &rarr;</button>
                         </div>
                         </div>
@@ -672,7 +714,7 @@
                                 $bahanSegarMingguan = array_filter($rencanaMingguan['belanja_mingguan']['items'], fn ($i) => ! ($i['stok_dapur'] ?? false));
                                 $stokDapurMingguan = array_filter($rencanaMingguan['belanja_mingguan']['items'], fn ($i) => ($i['stok_dapur'] ?? false));
                             @endphp
-                            <div class="shop-card" style="margin-top:1.5rem;">
+                            <div class="shop-card" id="shopCardMingguan" style="margin-top:1.5rem;">
                                 <div class="shop-head">
                                     <div class="shop-head-left">
                                         <div class="shop-blob" aria-hidden="true">
@@ -692,6 +734,10 @@
                                         <small>Estimasi Uang Belanja</small>
                                         <big>Rp {{ number_format($rencanaMingguan['belanja_mingguan']['total_belanja_warung'], 0, ',', '.') }}</big>
                                     </div>
+                                </div>
+                                <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem;">
+                                    <button type="button" class="btn o sm" onclick="copyShoppingList('#shopCardMingguan', 'Belanja Warung Mingguan (SUAP SEHAT):')">Salin Daftar Belanja</button>
+                                    <button type="button" class="btn o sm" onclick="resetShoppingList('#shopCardMingguan')">Reset Centangan</button>
                                 </div>
 
                                 @if(count($bahanSegarMingguan) > 0)
