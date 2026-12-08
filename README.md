@@ -33,6 +33,7 @@ Branch `develop` dibuat dari `main` (`223cb57`) untuk memperbaiki sejumlah bug f
   - Mengganti teks `"Lihat"`/`"Tutup"` pada kolom kata sandi menjadi **ikon SVG mata terbuka/tertutup**.
   - Menambahkan header ringkas + tombol **← Kembali ke Masuk** pada halaman `/register`, `/lupa-password`, dan `/reset-password`, serta tombol kembali kontekstual di seluruh sub-halaman orang tua dan admin.
   - Menambahkan latar belakang interaktif yang simple dan elegan pada halaman login (`/`), pendaftaran (`/register`), lupa sandi, dan atur ulang sandi (aura gradien bergerak halus, partikel cahaya lembut, dot-grid halus, dan sorotan kursor lembut yang menghormati `prefers-reduced-motion`), kartu login *frosted glass* bercahaya, tombol `Masuk` dengan efek glow halus, ilustrasi mangkuk interaktif, serta perbaikan perataan tautan `"Lupa password?"` dan `"Daftar Akun Baru"`.
+  - Mengganti logo header dan favicon browser (`public/favicon.svg` & `public/favicon.ico`) dengan ikon mangkuk MPASI, sendok, dan tunas hijau yang mencerminkan **SUAP SEHAT**.
   - Menambahkan indikator syarat kata sandi *real-time* (minimal 10 karakter, huruf & angka, konfirmasi cocok) pada halaman pendaftaran dan atur ulang kata sandi.
   - Memperbaiki kontras border input, gaya `:-webkit-autofill` Chrome, warna tautan, dan warna alert flash pada *Dark Mode*.
 - **Navigasi & Pengalaman Pengguna di Dashboard, Data Anak, Resep, dan Admin**:

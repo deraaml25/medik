@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>@yield('title', 'SUAP SEHAT')</title>
     <meta name="color-scheme" content="light dark">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v=2">
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v=2">
     @vite(['resources/js/app.js'])
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
     @yield('styles')
@@ -14,10 +16,7 @@
     <header style="position:relative;z-index:2;">
         <div class="wrap top">
             <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('dashboard') }}" class="lg">
-                <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
-                    <path d="M4 16 17 5l13 11v13H4z" fill="none" stroke="var(--d)" stroke-width="2" stroke-linejoin="round"/>
-                    <path d="M17 25c-6-4-6-8-3-9 2-1 3 1 3 1s1-2 3-1c3 1 3 5-3 9z" fill="var(--p)"/>
-                </svg>
+                @include('partials.brand-logo')
                 <b>SUAP SEHAT</b>
             </a>
             <nav>
@@ -67,10 +66,7 @@
         <header style="position:relative;z-index:2;">
             <div class="wrap top">
                 <a href="{{ route('login') }}" class="lg" aria-label="Kembali ke beranda SUAP SEHAT">
-                    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
-                        <path d="M4 16 17 5l13 11v13H4z" fill="none" stroke="var(--d)" stroke-width="2" stroke-linejoin="round"/>
-                        <path d="M17 25c-6-4-6-8-3-9 2-1 3 1 3 1s1-2 3-1c3 1 3 5-3 9z" fill="var(--p)"/>
-                    </svg>
+                    @include('partials.brand-logo')
                     <b>SUAP SEHAT</b>
                 </a>
                 <nav>
