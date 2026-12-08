@@ -137,6 +137,10 @@
                 <p>usia mulai MPASI sebagai pendamping ASI, dengan tekstur dan porsi yang bertahap.</p>
             </div>
         </div>
+
+        <div style="margin-top:2.5rem;">
+            @include('partials.edukasi-video')
+        </div>
     </div>
 </section>
 <script>

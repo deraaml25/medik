@@ -172,6 +172,8 @@ class PerbaikanDevelopTest extends TestCase
         $loginRes->assertSee('auth-bg-orbs');
         $loginRes->assertSee('btn-glow');
         $loginRes->assertSee('data-eye-open', false);
+        $loginRes->assertSee('videoEdukasiKemenkes');
+        $loginRes->assertSee('X8co_nGAIlY');
 
         $guestRes = $this->get('/register');
         $guestRes->assertOk();
@@ -191,5 +193,11 @@ class PerbaikanDevelopTest extends TestCase
             $pageRes->assertSee('auth-bg-orbs');
             $pageRes->assertSee('hero-interactive');
         }
+
+        $dashRes = $this->actingAs($user)->get('/dashboard');
+        $dashRes->assertSee('videoEdukasiKemenkes');
+        $dashRes->assertSee('X8co_nGAIlY');
+        $dashRes->assertSee('NU_MDQ2iNYE');
+        $dashRes->assertSee('qwc5_I0_gnY');
     }
 }

@@ -380,6 +380,19 @@
                 </details>
             </div>
         @endif
+
+        <div style="margin-top:2.25rem;">
+            @include('partials.edukasi-video')
+        </div>
+    </div>
+</section>
+@else
+<section class="bn b1">
+    <svg class="wv" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 50C200 100 420 0 720 40S1200 90 1440 30V90H0Z"/>
+    </svg>
+    <div class="wrap">
+        @include('partials.edukasi-video')
     </div>
 </section>
 @endif
