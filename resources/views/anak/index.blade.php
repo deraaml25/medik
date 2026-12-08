@@ -18,7 +18,15 @@
         <div class="grid g2">
             {{-- Form Profil Anak --}}
             <div class="card">
-                <h2>Profil Anak</h2>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;">
+                    <h2>Profil Anak</h2>
+                    @if($child)
+                        @php
+                            $usiaSekarang = (new \App\Services\ZScoreService())->hitungUsiaBulan($child->tanggal_lahir->format('Y-m-d'), today()->format('Y-m-d'));
+                        @endphp
+                        <span class="tag h">Usia {{ floor($usiaSekarang) }} bulan ({{ round($usiaSekarang, 1) }} bln)</span>
+                    @endif
+                </div>
                 <form action="{{ route('anak.store') }}" method="POST" id="formProfil">
                     @csrf
                     <label for="nm">Nama Panggilan</label>
@@ -72,11 +80,11 @@
                 </form>
 
                 @if($child)
-                    <div style="margin-top:1.1rem;padding-top:.9rem;border-top:1px solid #e2e8f0;text-align:center;">
+                    <div style="margin-top:1.1rem;padding-top:.9rem;border-top:1px solid var(--s);text-align:center;">
                         <form action="{{ route('anak.destroy', $child->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data anak ini beserta semua riwayat pengukurannya?')">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" style="background:none;border:none;color:var(--r);font-size:.88rem;font-weight:600;cursor:pointer;padding:.35rem .75rem;border-radius:8px;text-decoration:underline;text-underline-offset:3px;">Hapus Profil & Seluruh Data</button>
+                            <button type="submit" class="btn-danger-link">Hapus Profil & Seluruh Data</button>
                         </form>
                     </div>
                 @endif
@@ -101,10 +109,14 @@
                         <label for="bl">Panjang / Tinggi Badan (cm)</label>
                         <input id="bl" name="tb" type="number" step="0.1" min="45" max="110" placeholder="Misal: 68.5" value="{{ old('tb') }}" required>
 
+                        @php
+                            $usiaDef = isset($usiaSekarang) ? $usiaSekarang : 0;
+                            $defaultCaraUkur = old('cara_ukur', $usiaDef >= 24.0 ? 'berdiri' : 'berbaring');
+                        @endphp
                         <label for="cara_ukur">Cara Pengukuran</label>
                         <select id="cara_ukur" name="cara_ukur">
-                            <option value="berbaring" {{ old('cara_ukur', 'berbaring') === 'berbaring' ? 'selected' : '' }}>Berbaring (Panjang Badan - Balita &lt; 2 thn)</option>
-                            <option value="berdiri" {{ old('cara_ukur') === 'berdiri' ? 'selected' : '' }}>Berdiri (Tinggi Badan - Anak sudah dapat berdiri tegak)</option>
+                            <option value="berbaring" {{ $defaultCaraUkur === 'berbaring' ? 'selected' : '' }}>Berbaring (Panjang Badan - Balita &lt; 2 thn)</option>
+                            <option value="berdiri" {{ $defaultCaraUkur === 'berdiri' ? 'selected' : '' }}>Berdiri (Tinggi Badan - Anak sudah dapat berdiri tegak)</option>
                         </select>
 
                         @if(session('perlu_verifikasi') || $errors->has('perlu_verifikasi') || old('konfirmasi_data'))
@@ -134,6 +146,7 @@
         @if($child && $child->measurements->count() > 0)
             <div class="card" style="margin-top:1.5rem">
                 <h3>Riwayat Pengukuran & Evaluasi Gizi</h3>
+                <div class="table-scroll">
                 <table>
                     <thead>
                         <tr>
@@ -176,6 +189,7 @@
                         @endforeach
                     </tbody>
                 </table>
+                </div>
             </div>
         @endif
 
@@ -189,6 +203,7 @@
                     <p style="font-size:.88rem;color:var(--mu);margin-bottom:.75rem;">
                         Simpanan catatan ini dapat ditunjukkan kepada tenaga kesehatan saat konsultasi.
                     </p>
+                    <div class="table-scroll">
                     <table>
                         <thead>
                             <tr>
@@ -209,6 +224,7 @@
                             @endforeach
                         </tbody>
                     </table>
+                    </div>
                 </div>
             @endif
         @endif

@@ -73,11 +73,11 @@
     },
     "6_kuning_telur_10000": {
         "resep_ids": [
-            1,
+            9,
             2,
             22
         ],
-        "total_biaya": 5740,
+        "total_biaya": 6015,
         "mode": "rumahan",
         "tekstur": "Halus: saring atau blender hingga lembut",
         "frekuensi": "2–3 kali makan + 1–2 selingan",
@@ -85,11 +85,11 @@
     },
     "6_kuning_telur_25000": {
         "resep_ids": [
-            1,
+            9,
             2,
             22
         ],
-        "total_biaya": 5740,
+        "total_biaya": 6015,
         "mode": "rumahan",
         "tekstur": "Halus: saring atau blender hingga lembut",
         "frekuensi": "2–3 kali makan + 1–2 selingan",
@@ -121,11 +121,11 @@
     },
     "6_merah_telur_10000": {
         "resep_ids": [
-            1,
+            9,
             2,
             22
         ],
-        "total_biaya": 5740,
+        "total_biaya": 6015,
         "mode": "rujukan",
         "tekstur": "Halus: saring atau blender hingga lembut",
         "frekuensi": "2–3 kali makan + 1–2 selingan",
@@ -133,11 +133,11 @@
     },
     "6_merah_telur_25000": {
         "resep_ids": [
-            1,
+            9,
             2,
             22
         ],
-        "total_biaya": 5740,
+        "total_biaya": 6015,
         "mode": "rujukan",
         "tekstur": "Halus: saring atau blender hingga lembut",
         "frekuensi": "2–3 kali makan + 1–2 selingan",
@@ -217,11 +217,11 @@
     },
     "9_kuning_telur_10000": {
         "resep_ids": [
-            1,
+            9,
             2,
             22
         ],
-        "total_biaya": 8610,
+        "total_biaya": 9023,
         "mode": "rumahan",
         "tekstur": "Lumat kasar: cincang halus, tidak perlu disaring",
         "frekuensi": "3–4 kali makan + 1–2 selingan",
@@ -229,11 +229,11 @@
     },
     "9_kuning_telur_25000": {
         "resep_ids": [
-            1,
+            9,
             2,
             22
         ],
-        "total_biaya": 8610,
+        "total_biaya": 9023,
         "mode": "rumahan",
         "tekstur": "Lumat kasar: cincang halus, tidak perlu disaring",
         "frekuensi": "3–4 kali makan + 1–2 selingan",
@@ -265,11 +265,11 @@
     },
     "9_merah_telur_10000": {
         "resep_ids": [
-            1,
+            9,
             2,
             22
         ],
-        "total_biaya": 8610,
+        "total_biaya": 9023,
         "mode": "rujukan",
         "tekstur": "Lumat kasar: cincang halus, tidak perlu disaring",
         "frekuensi": "3–4 kali makan + 1–2 selingan",
@@ -277,11 +277,11 @@
     },
     "9_merah_telur_25000": {
         "resep_ids": [
-            1,
+            9,
             2,
             22
         ],
-        "total_biaya": 8610,
+        "total_biaya": 9023,
         "mode": "rujukan",
         "tekstur": "Lumat kasar: cincang halus, tidak perlu disaring",
         "frekuensi": "3–4 kali makan + 1–2 selingan",
@@ -289,11 +289,11 @@
     },
     "12_hijau_none_10000": {
         "resep_ids": [
-            15,
             16,
-            2
+            6,
+            5
         ],
-        "total_biaya": 7510,
+        "total_biaya": 7366,
         "mode": "rumahan",
         "tekstur": "Cincang kecil: mendekati makanan keluarga, pastikan lunak",
         "frekuensi": "3–4 kali makan + 1–2 selingan",
@@ -313,11 +313,11 @@
     },
     "12_hijau_telur_10000": {
         "resep_ids": [
-            1,
-            2,
-            6
+            7,
+            6,
+            5
         ],
-        "total_biaya": 7392,
+        "total_biaya": 7810,
         "mode": "rumahan",
         "tekstur": "Cincang kecil: mendekati makanan keluarga, pastikan lunak",
         "frekuensi": "3–4 kali makan + 1–2 selingan",
@@ -327,9 +327,9 @@
         "resep_ids": [
             2,
             22,
-            6
+            5
         ],
-        "total_biaya": 13112,
+        "total_biaya": 12166,
         "mode": "rumahan",
         "tekstur": "Cincang kecil: mendekati makanan keluarga, pastikan lunak",
         "frekuensi": "3–4 kali makan + 1–2 selingan",
@@ -361,11 +361,11 @@
     },
     "12_kuning_telur_10000": {
         "resep_ids": [
-            1,
-            2,
+            9,
+            7,
             6
         ],
-        "total_biaya": 7392,
+        "total_biaya": 8877,
         "mode": "rumahan",
         "tekstur": "Cincang kecil: mendekati makanan keluarga, pastikan lunak",
         "frekuensi": "3–4 kali makan + 1–2 selingan",
@@ -373,11 +373,11 @@
     },
     "12_kuning_telur_25000": {
         "resep_ids": [
-            18,
+            9,
             2,
-            6
+            22
         ],
-        "total_biaya": 18436,
+        "total_biaya": 13233,
         "mode": "rumahan",
         "tekstur": "Cincang kecil: mendekati makanan keluarga, pastikan lunak",
         "frekuensi": "3–4 kali makan + 1–2 selingan",
@@ -409,11 +409,11 @@
     },
     "12_merah_telur_10000": {
         "resep_ids": [
-            1,
-            2,
+            9,
+            7,
             6
         ],
-        "total_biaya": 7392,
+        "total_biaya": 8877,
         "mode": "rujukan",
         "tekstur": "Cincang kecil: mendekati makanan keluarga, pastikan lunak",
         "frekuensi": "3–4 kali makan + 1–2 selingan",
@@ -421,11 +421,11 @@
     },
     "12_merah_telur_25000": {
         "resep_ids": [
-            18,
+            9,
             2,
-            6
+            22
         ],
-        "total_biaya": 18436,
+        "total_biaya": 13233,
         "mode": "rujukan",
         "tekstur": "Cincang kecil: mendekati makanan keluarga, pastikan lunak",
         "frekuensi": "3–4 kali makan + 1–2 selingan",
@@ -433,11 +433,11 @@
     },
     "18_hijau_none_10000": {
         "resep_ids": [
-            15,
             16,
-            2
+            6,
+            5
         ],
-        "total_biaya": 7510,
+        "total_biaya": 7366,
         "mode": "rumahan",
         "tekstur": "Cincang kecil: mendekati makanan keluarga, pastikan lunak",
         "frekuensi": "3–4 kali makan + 1–2 selingan",
@@ -457,11 +457,11 @@
     },
     "18_hijau_telur_10000": {
         "resep_ids": [
-            1,
-            2,
-            6
+            7,
+            6,
+            5
         ],
-        "total_biaya": 7392,
+        "total_biaya": 7810,
         "mode": "rumahan",
         "tekstur": "Cincang kecil: mendekati makanan keluarga, pastikan lunak",
         "frekuensi": "3–4 kali makan + 1–2 selingan",
@@ -471,9 +471,9 @@
         "resep_ids": [
             2,
             22,
-            6
+            5
         ],
-        "total_biaya": 13112,
+        "total_biaya": 12166,
         "mode": "rumahan",
         "tekstur": "Cincang kecil: mendekati makanan keluarga, pastikan lunak",
         "frekuensi": "3–4 kali makan + 1–2 selingan",
@@ -505,11 +505,11 @@
     },
     "18_kuning_telur_10000": {
         "resep_ids": [
-            1,
-            2,
+            9,
+            7,
             6
         ],
-        "total_biaya": 7392,
+        "total_biaya": 8877,
         "mode": "rumahan",
         "tekstur": "Cincang kecil: mendekati makanan keluarga, pastikan lunak",
         "frekuensi": "3–4 kali makan + 1–2 selingan",
@@ -517,11 +517,11 @@
     },
     "18_kuning_telur_25000": {
         "resep_ids": [
-            18,
+            9,
             2,
-            6
+            22
         ],
-        "total_biaya": 18436,
+        "total_biaya": 13233,
         "mode": "rumahan",
         "tekstur": "Cincang kecil: mendekati makanan keluarga, pastikan lunak",
         "frekuensi": "3–4 kali makan + 1–2 selingan",
@@ -553,11 +553,11 @@
     },
     "18_merah_telur_10000": {
         "resep_ids": [
-            1,
-            2,
+            9,
+            7,
             6
         ],
-        "total_biaya": 7392,
+        "total_biaya": 8877,
         "mode": "rujukan",
         "tekstur": "Cincang kecil: mendekati makanan keluarga, pastikan lunak",
         "frekuensi": "3–4 kali makan + 1–2 selingan",
@@ -565,11 +565,11 @@
     },
     "18_merah_telur_25000": {
         "resep_ids": [
-            18,
+            9,
             2,
-            6
+            22
         ],
-        "total_biaya": 18436,
+        "total_biaya": 13233,
         "mode": "rujukan",
         "tekstur": "Cincang kecil: mendekati makanan keluarga, pastikan lunak",
         "frekuensi": "3–4 kali makan + 1–2 selingan",

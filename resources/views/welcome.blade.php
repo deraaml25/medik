@@ -43,7 +43,10 @@
             <input id="em" name="email" type="email" autocomplete="username" value="{{ old('email') }}" required>
 
             <label for="pw">Kata sandi</label>
-            <input id="pw" name="password" type="password" autocomplete="current-password" required>
+            <div class="pw-wrap">
+                <input id="pw" name="password" type="password" autocomplete="current-password" required>
+                <button type="button" class="pw-toggle" onclick="togglePassword('pw', this)" aria-pressed="false" aria-label="Tampilkan atau sembunyikan kata sandi">Lihat</button>
+            </div>
 
             <p style="text-align:right;margin:-.3rem 0 .9rem;font-size:.85rem;">
                 <a href="{{ route('password.request') }}" style="color:var(--p);font-weight:700;">Lupa password?</a>

@@ -1,4 +1,5 @@
-#recipeBookContainer {
+#recipeBookContainer,
+#recipe7BookContainer {
     margin-top: 1rem;
     outline: none;
 }
@@ -6,29 +7,30 @@
 #resepFlipBook,
 #resep7HariFlipBook {
     margin: 0 auto;
-    border: 10px solid #1e40af;
-    border-radius: 14px;
-    background: #ffffff;
-    box-shadow: 0 18px 36px rgba(15, 23, 42, 0.16);
+    border: 10px solid var(--d);
+    border-radius: 18px;
+    background: var(--cd);
+    box-shadow: 0 18px 36px rgba(15, 23, 42, 0.14);
 }
 
 .stf-page {
-    background: #fffdf8 !important;
-    color: #1f2937;
-    border: 1px solid #e5dfd3;
+    background: var(--book-pg, #fffdf8) !important;
+    color: var(--book-tx, #26323a);
+    border: 1px solid var(--book-bd, #e5dfd3);
     border-radius: 10px;
     padding: 1.35rem 1.45rem;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    overflow: hidden;
+    overflow-y: auto;
     box-shadow: inset 0 0 24px rgba(139, 108, 66, 0.05);
 }
 
 .stf-page:focus-visible,
-#recipeBookContainer button:focus-visible {
-    outline: 3px solid #2563eb;
+#recipeBookContainer button:focus-visible,
+#recipe7BookContainer button:focus-visible {
+    outline: 3px solid var(--p);
     outline-offset: 2px;
 }
 
@@ -39,14 +41,22 @@
     gap: 1rem;
     margin-top: 1rem;
     padding: 0.75rem 1rem;
-    background: #ffffff;
-    border: 1px solid #dbeafe;
-    border-radius: 12px;
+    background: var(--cd);
+    border: 2px solid var(--s);
+    border-radius: 14px;
+    flex-wrap: wrap;
+}
+
+.resep-book-indicator {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--mu);
 }
 
 /* Progressive enhancement (no-JS) & "Lihat Semua Halaman" mode */
 #recipeBookContainer.no-js #resepFlipBook,
-#recipeBookContainer.book-all-mode #resepFlipBook {
+#recipeBookContainer.book-all-mode #resepFlipBook,
+#recipe7BookContainer.no-js #resep7HariFlipBook {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     gap: 1rem;
@@ -54,7 +64,8 @@
 }
 
 #recipeBookContainer.no-js .stf-page,
-#recipeBookContainer.book-all-mode .stf-page {
+#recipeBookContainer.book-all-mode .stf-page,
+#recipe7BookContainer.no-js .stf-page {
     position: static !important;
     width: 100% !important;
     height: auto !important;
@@ -67,6 +78,42 @@
     display: none;
 }
 
+.day-tabs {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    margin: 0.85rem 0;
+}
+
+.day-tab {
+    padding: 0.35rem 0.75rem;
+    border-radius: 99px;
+    border: 2px solid var(--s);
+    background: var(--cd);
+    color: var(--tx);
+    font-weight: 700;
+    font-size: 0.82rem;
+    cursor: pointer;
+}
+
+.day-tab.active {
+    background: var(--p);
+    border-color: var(--p);
+    color: #fff;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --book-pg: #1b2420;
+        --book-tx: #eef1f3;
+        --book-bd: rgba(255, 255, 255, 0.14);
+    }
+
+    .stf-page {
+        box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.25);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .stf-page {
         transition: none !important;
@@ -75,12 +122,14 @@
 }
 
 @media print {
-    #recipeBookContainer #resepFlipBook {
+    #recipeBookContainer #resepFlipBook,
+    #recipe7BookContainer #resep7HariFlipBook {
         display: block !important;
         height: auto !important;
     }
 
-    #recipeBookContainer .stf-page {
+    #recipeBookContainer .stf-page,
+    #recipe7BookContainer .stf-page {
         position: static !important;
         width: 100% !important;
         height: auto !important;
@@ -92,6 +141,7 @@
 
     .resep-book-controls,
     .book-tabs,
+    .day-tabs,
     #btnToggleAll {
         display: none !important;
     }

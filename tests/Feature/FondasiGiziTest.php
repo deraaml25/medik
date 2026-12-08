@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Child;
+use App\Models\Food;
 use App\Models\User;
 use App\Support\Gizi;
 use Carbon\Carbon;
@@ -62,6 +63,23 @@ class FondasiGiziTest extends TestCase
 
     public function test_periksa_data_command_detects_ingredients_without_kelompok_who(): void
     {
+        $this->artisan('gizi:periksa-data')
+            ->expectsOutputToContain('Semua bahan kunci memiliki kelompok_who.')
+            ->assertExitCode(0);
+
+        Food::create([
+            'kode' => 'uji_tanpa_kelompok',
+            'nama' => 'Bahan Uji Tanpa Kelompok',
+            'kelompok_pangan' => 'Sayuran',
+            'hewani' => false,
+            'bukan_kelompok' => false,
+            'kelompok_who' => null,
+            'energi' => 25.0,
+            'protein' => 1.0,
+            'zat_besi' => 0.5,
+            'seng' => 0.2,
+        ]);
+
         $this->artisan('gizi:periksa-data')
             ->expectsOutputToContain('Bahan tanpa kelompok_who (perlu verifikasi):')
             ->assertExitCode(1);

@@ -3,14 +3,18 @@
 namespace Tests\Feature;
 
 use App\Models\Child;
+use App\Models\NutritionStatus;
 use App\Models\User;
 use App\Services\NutrisiService;
 use App\Services\RekomendasiMenuService;
 use App\Services\ZScoreService;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
 class SuapSehatTest extends TestCase
 {
+    use DatabaseTransactions;
+
     protected ZScoreService $zScoreService;
 
     protected NutrisiService $nutrisiService;
@@ -250,11 +254,19 @@ class SuapSehatTest extends TestCase
                 'tanggal_lahir' => now()->subMonths(10),
                 'jenis_kelamin' => 'L',
             ]);
-            $child->measurements()->create([
+            $ms = $child->measurements()->create([
                 'tanggal' => now()->format('Y-m-d'),
                 'bb' => 8.5,
                 'tb' => 72.0,
                 'cara_ukur' => 'berbaring',
+            ]);
+            NutritionStatus::create([
+                'measurement_id' => $ms->id,
+                'z_bbu' => 0.0,
+                'z_tbu' => 0.0,
+                'z_bbtb' => 0.0,
+                'kategori' => 'Gizi baik, Normal, Normal',
+                'level' => 'hijau',
             ]);
             $created = true;
         }

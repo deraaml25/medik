@@ -487,8 +487,19 @@ class FoodSeeder extends Seeder
             'Susu sapi cair' => 'susu_olahan', // R2
             'Keju cheddar' => 'susu_olahan', // R2
             'Kacang merah' => 'kacang_biji', // R2
-            // TODO-AHLI-GIZI: verifikasi kelompok_who untuk Tahu, Tempe (kacang_biji?), serta buah/sayur (vit_a vs lain):
-            // Tahu, Tempe, Wortel, Bayam, Labu kuning, Pisang, Alpukat, Daun kangkung, Sawi hijau, Tomat, Jeruk manis, Pepaya, Brokoli
+            'Tahu' => 'kacang_biji', // R2
+            'Tempe' => 'kacang_biji', // R2
+            'Wortel' => 'buah_sayur_vit_a', // R2
+            'Bayam' => 'buah_sayur_vit_a', // R2
+            'Labu kuning' => 'buah_sayur_vit_a', // R2
+            'Daun kangkung' => 'buah_sayur_vit_a', // R2
+            'Sawi hijau' => 'buah_sayur_vit_a', // R2
+            'Brokoli' => 'buah_sayur_vit_a', // R2
+            'Pepaya' => 'buah_sayur_vit_a', // R2
+            'Tomat' => 'buah_sayur_lain', // R2
+            'Pisang' => 'buah_sayur_lain', // R2
+            'Alpukat' => 'buah_sayur_lain', // R2
+            'Jeruk manis' => 'buah_sayur_lain', // R2
         ];
 
         // R2: Lemak/minyak bukan termasuk 8 kelompok pangan

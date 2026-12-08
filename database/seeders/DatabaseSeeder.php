@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             FoodSeeder::class,
             RecipeSeeder::class,
             WhoLmsSeeder::class,
+            PanduanMpasiSeeder::class,
         ]);
     }
 }

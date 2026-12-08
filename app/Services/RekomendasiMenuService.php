@@ -205,6 +205,7 @@ class RekomendasiMenuService
                     'nama' => $item['nama'],
                     'total_gram' => $item['total_gram'],
                     'saran_beli' => $info['label'],
+                    'label_beli' => $info['label'],
                     'gram_beli' => $item['total_gram'],
                     'estimasi_harga' => 0,
                     'stok_dapur' => true,
@@ -218,10 +219,13 @@ class RekomendasiMenuService
             $sisaGram = max(0, $gramBeli - $item['total_gram']);
             $totalBelanjaWarung += $estimasiHarga;
 
+            $saranBeli = "{$jumlahBeli} {$info['label']} (±{$gramBeli} g)";
+
             $daftarBelanja[] = [
                 'nama' => $item['nama'],
                 'total_gram' => $item['total_gram'],
-                'saran_beli' => "{$jumlahBeli} {$info['label']} (±{$gramBeli} g)",
+                'saran_beli' => $saranBeli,
+                'label_beli' => $saranBeli,
                 'gram_beli' => $gramBeli,
                 'estimasi_harga' => $estimasiHarga,
                 'stok_dapur' => false,
@@ -245,6 +249,7 @@ class RekomendasiMenuService
      */
     public function susunMenu(Child $child, float $usiaBulan, string $level, int $rotasi = 0, ?int $anggaran = null): array
     {
+        $rotasi = max(0, $rotasi);
         $mode = ($level === 'merah') ? 'rujukan' : 'rumahan';
 
         // Aturan keselamatan: Usia < 6 bulan tidak diberi menu MP-ASI
@@ -554,21 +559,32 @@ class RekomendasiMenuService
             ];
         }
 
+        $rotasi = max(0, $rotasi);
         $versiHarga = (string) (FoodPrice::max('updated_at') ?? '0');
         $versiResep = (string) (RecipeTemplate::max('updated_at') ?? '0');
-        $versiData = md5($versiHarga.'|'.$versiResep.'|'.$rotasi);
+        $alergiNorm = array_map('strtolower', $anak->alergi ?? []);
+        sort($alergiNorm);
+        $tipeNorm = $anak->latestMeasurement?->nutritionStatus?->tipe ?? [];
+        sort($tipeNorm);
+        $versiProfil = md5(json_encode([
+            'alergi' => $alergiNorm,
+            'asi' => (bool) $anak->masih_asi,
+            'measurement_id' => $anak->latestMeasurement?->id,
+            'tipe' => $tipeNorm,
+        ]));
+        $versiData = md5($versiHarga.'|'.$versiResep.'|'.$versiProfil.'|'.$rotasi);
         $usiaBulat = round($usiaBulan, 1);
         $cacheKey = "rencana_mingguan:{$anak->id}:{$usiaBulat}:{$level}:".($anggaranHarian ?? 'auto').":{$versiData}";
 
         return Cache::remember($cacheKey, now()->addHours(24), function () use ($anak, $usiaBulan, $level, $anggaranHarian, $rotasi): array {
             $nominalAnggaran = $anggaranHarian ?? (int) ($anak->budget->nominal_harian ?? 15000);
-            $alergi = $anak->alergi ?? [];
+            $alergi = array_map('strtolower', $anak->alergi ?? []);
             $faktor = $this->getFaktorPorsi($usiaBulan);
             $tipeStatus = $anak->latestMeasurement?->nutritionStatus?->tipe ?? [];
             $minimalHewani = KebijakanMenu::untuk($tipeStatus, $level)['minimal_hewani'];
             $giziService = new GiziMenuService;
 
-            $semuaResep = RecipeTemplate::with(['ingredients.food.prices'])
+            $semuaResep = RecipeTemplate::with(['ingredients.food.latestPrice', 'ingredients.food.prices'])
                 ->where('status_validasi', true)
                 ->get();
 
@@ -585,12 +601,9 @@ class RekomendasiMenuService
                     if (! $food) {
                         continue;
                     }
-                    if (! empty($food->alergen) && in_array($food->alergen, $alergi, true)) {
+                    if (! empty($food->alergen) && in_array(strtolower($food->alergen), $alergi, true)) {
                         $adaAlergi = true;
                         break;
-                    }
-                    if ($food->mengandung_madu ?? false) {
-                        $mengandungMadu = true;
                     }
                     if ($food->mengandung_madu ?? false) {
                         $mengandungMadu = true;
@@ -600,7 +613,9 @@ class RekomendasiMenuService
                         $mengandungHewani = true;
                     }
                     $gramAktual = round($ing->gram_dasar_6_8_bulan * $faktor, 1);
-                    $hargaPer100g = $food->prices->where('wilayah', 'nasional')->first()?->harga_per_100g ?? 0;
+                    $hargaPer100g = $food->latestPrice?->harga_per_100g
+                        ?? $food->prices->where('wilayah', 'nasional')->first()?->harga_per_100g
+                        ?? 2000.0;
                     $biayaBahan = ($gramAktual / 100) * $hargaPer100g;
                     $totalBiayaResep += $biayaBahan;
 
@@ -661,9 +676,9 @@ class RekomendasiMenuService
                 $kandidatHari = [];
                 $poolCount = count($pool);
 
-                for ($i = 0; $i < $poolCount && count($kandidatHari) < 30; $i++) {
-                    for ($j = $i + 1; $j < $poolCount && count($kandidatHari) < 30; $j++) {
-                        for ($k = $j + 1; $k < $poolCount && count($kandidatHari) < 30; $k++) {
+                for ($i = 0; $i < $poolCount && count($kandidatHari) < 120; $i++) {
+                    for ($j = $i + 1; $j < $poolCount && count($kandidatHari) < 120; $j++) {
+                        for ($k = $j + 1; $k < $poolCount && count($kandidatHari) < 120; $k++) {
                             $trio = [$pool[$i], $pool[$j], $pool[$k]];
                             $ids = [$trio[0]['id'], $trio[1]['id'], $trio[2]['id']];
 

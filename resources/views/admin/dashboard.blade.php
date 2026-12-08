@@ -37,6 +37,7 @@
         <div class="card" style="margin-top:1.5rem">
             <h3>Log Audit Aktivitas Sistem</h3>
             <p style="color:var(--mu);font-size:.88rem">Pencatatan riwayat perubahan harga, validasi resep, dan aksi penting sistem.</p>
+            <div class="table-scroll">
             <table>
                 <thead>
                     <tr>
@@ -63,6 +64,7 @@
                     @endforelse
                 </tbody>
             </table>
+            </div>
         </div>
     </div>
 </section>

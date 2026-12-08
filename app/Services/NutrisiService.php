@@ -230,6 +230,8 @@ class NutrisiService
 
         if ($this->klasifikasiBbtb($zBbtb) === 'Gizi buruk') {
             $alasan[] = 'Gizi buruk (BB/TB sangat rendah)';
+        } elseif ($this->klasifikasiBbtb($zBbtb) === 'Obesitas') {
+            $alasan[] = 'Obesitas (BB/TB berada di atas +3 SD)';
         }
 
         if ($this->klasifikasiTbu($zTbu) === 'Sangat pendek') {

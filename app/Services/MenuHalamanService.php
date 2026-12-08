@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\FoodLog;
 use App\Models\PanduanMpasi;
 use App\Models\User;
 
@@ -23,10 +24,11 @@ class MenuHalamanService
     {
         $child = $user->children()->with(['latestMeasurement.nutritionStatus', 'budget'])->first();
 
-        if (! $child || ! $child->latestMeasurement) {
+        if (! $child || ! $child->latestMeasurement || ! $child->latestMeasurement->nutritionStatus) {
             return [
                 'child' => $child,
                 'dataResep' => null,
+                'foodLogsHariIni' => collect(),
                 'usiaBulan' => 0.0,
                 'level' => 'hijau',
                 'rotasi' => 0,
@@ -76,6 +78,11 @@ class MenuHalamanService
 
         $skorAktualHariIni = $this->foodLogService->skorKeragamanAktualHariIni($child, today()->toDateString());
         $ringkasanMingguan = $this->foodLogService->ringkasanMingguan($child);
+        $foodLogsHariIni = FoodLog::with('recipe')
+            ->where('child_id', $child->id)
+            ->whereDate('tanggal', today()->toDateString())
+            ->orderByDesc('id')
+            ->get();
 
         $r9Key = $usiaBulan < 9.0 ? '6_8_bulan' : ($usiaBulan < 12.0 ? '9_11_bulan' : '12_23_bulan');
         $referensiR9 = $usiaBulan >= 6.0 && $usiaBulan < 24.0
@@ -89,6 +96,7 @@ class MenuHalamanService
             'panduanAman' => $panduanAman,
             'skorAktualHariIni' => $skorAktualHariIni,
             'ringkasanMingguan' => $ringkasanMingguan,
+            'foodLogsHariIni' => $foodLogsHariIni,
             'referensiR9' => $referensiR9,
             'usiaBulan' => $usiaBulan,
             'level' => $level,

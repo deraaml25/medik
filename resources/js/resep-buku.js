@@ -1,7 +1,52 @@
 import { PageFlip } from 'page-flip';
 import '../css/resep-buku.css';
 
+function initShoppingPersistence() {
+    const checkboxes = document.querySelectorAll('.shop-check[data-shop-key]');
+    checkboxes.forEach((cb) => {
+        const key = `suapsehat_shop:${cb.dataset.shopKey}`;
+        try {
+            if (localStorage.getItem(key) === '1') {
+                cb.checked = true;
+            }
+            cb.addEventListener('change', () => {
+                if (cb.checked) {
+                    localStorage.setItem(key, '1');
+                } else {
+                    localStorage.removeItem(key);
+                }
+            });
+        } catch {
+            // Abaikan jika localStorage diblokir browser
+        }
+    });
+}
+
+function initBudgetPeriodSync() {
+    const select = document.getElementById('budgetPeriodeSelect');
+    const input = document.getElementById('bd');
+    if (!select || !input) {
+        return;
+    }
+
+    let lastPeriode = select.value;
+    select.addEventListener('change', () => {
+        const current = parseFloat(input.value || '0');
+        if (Number.isFinite(current) && current > 0) {
+            if (lastPeriode === 'harian' && select.value === 'mingguan') {
+                input.value = String(Math.round(current * 7));
+            } else if (lastPeriode === 'mingguan' && select.value === 'harian') {
+                input.value = String(Math.round(current / 7));
+            }
+        }
+        lastPeriode = select.value;
+    });
+}
+
 function initResepBook() {
+    initShoppingPersistence();
+    initBudgetPeriodSync();
+
     const container = document.getElementById('recipeBookContainer');
     const bookEl = document.getElementById('resepFlipBook');
     if (!container || !bookEl) {
@@ -53,7 +98,7 @@ function initResepBook() {
         }
 
         container.classList.remove('no-js', 'book-all-mode');
-        const width = isMobile() ? Math.min(440, container.clientWidth - 16) : 440;
+        const width = isMobile() ? Math.min(440, Math.max(280, container.clientWidth - 16)) : 440;
         const height = isMobile() ? 560 : 580;
 
         pageFlip = new PageFlip(bookEl, {
@@ -138,8 +183,30 @@ function initResepBook() {
 
     mountPageFlip();
 
+    const container7 = document.getElementById('recipe7BookContainer');
     const book7El = document.getElementById('resep7HariFlipBook');
+    const prev7Btn = document.getElementById('btn7Prev');
+    const next7Btn = document.getElementById('btn7Next');
+    const indicator7 = document.getElementById('resep7PageIndicator');
+    const dayTabs = Array.from(document.querySelectorAll('[data-day-tab]'));
     let pageFlip7 = null;
+
+    const update7UI = (pageIndex, total7) => {
+        const current = Math.max(0, Math.min(pageIndex, total7 - 1));
+        if (indicator7) {
+            indicator7.textContent = `Halaman ${current + 1} dari ${total7}`;
+        }
+        if (prev7Btn) {
+            prev7Btn.disabled = current <= 0;
+        }
+        if (next7Btn) {
+            next7Btn.disabled = current >= total7 - 1;
+        }
+        dayTabs.forEach((tab) => {
+            tab.classList.toggle('active', Number(tab.dataset.dayTab) === current);
+        });
+    };
+
     window.mount7HariBook = () => {
         if (!book7El || pageFlip7) {
             return;
@@ -148,6 +215,7 @@ function initResepBook() {
         if (pages7.length === 0) {
             return;
         }
+        container7?.classList.remove('no-js');
         const parentW = book7El.parentElement?.clientWidth || 880;
         const width = isMobile() ? Math.min(440, Math.max(280, parentW - 16)) : 440;
         const height = isMobile() ? 560 : 580;
@@ -170,6 +238,19 @@ function initResepBook() {
             swipeDistance: 30,
         });
         pageFlip7.loadFromHTML(pages7);
+        pageFlip7.on('flip', (e) => update7UI(e.data, pages7.length));
+        update7UI(0, pages7.length);
+
+        prev7Btn?.addEventListener('click', () => pageFlip7?.flipPrev());
+        next7Btn?.addEventListener('click', () => pageFlip7?.flipNext());
+        dayTabs.forEach((tab) => {
+            tab.addEventListener('click', () => {
+                const idx = Number(tab.dataset.dayTab);
+                if (Number.isFinite(idx)) {
+                    pageFlip7?.flip(idx);
+                }
+            });
+        });
     };
 
     window.addEventListener('pagehide', () => {

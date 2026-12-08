@@ -17,7 +17,7 @@ class RecipeController extends Controller
 
     public function index(Request $request): View
     {
-        $rotasi = (int) $request->query('rotasi', 0);
+        $rotasi = max(0, (int) $request->query('rotasi', 0));
         $anggaranKustom = $request->has('anggaran') ? (int) $request->query('anggaran') : null;
 
         $data = $this->menuHalamanService->siapkanDataMenu(Auth::user(), $rotasi, $anggaranKustom);

@@ -9,5 +9,3 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('gizi:buat-pengingat')->daily();
-
-Schedule::command('gizi:buat-pengingat')->daily();

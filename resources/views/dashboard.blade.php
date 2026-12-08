@@ -11,8 +11,9 @@
         'kuning' => 'Perlu perhatian. Prioritaskan protein hewani dan kontrol rutin ke Posyandu.',
         'merah' => 'Hasil pengukuran memerlukan perhatian segera.',
     ];
-    $tipeStatus = $analysis->tipe ?? [];
-    if (($analysis?->level ?? null) === 'kuning' && !empty($tipeStatus)) {
+    $tipeStatus = is_array($analysis) ? ($analysis['tipe'] ?? []) : [];
+    $levelStatus = is_array($analysis) ? ($analysis['level'] ?? null) : null;
+    if ($levelStatus === 'kuning' && ! empty($tipeStatus)) {
         $pesanTipe = [];
         if (in_array('kurang', $tipeStatus, true)) {
             $pesanTipe[] = $msgMap['kuning'];
@@ -174,6 +175,15 @@
                             $childPts[] = [$coordX($mAge), $coordY($val), $ms];
                         }
                     }
+
+                    $legendY = function (array $pts, float $fallback) use ($coordY, $H): float {
+                        if (empty($pts)) {
+                            return $fallback;
+                        }
+                        $last = end($pts);
+
+                        return max(16.0, min((float) ($H - 42), $coordY($last[1]) + 4));
+                    };
                 @endphp
 
                 <svg viewBox="0 0 {{ $W }} {{ $H }}" role="img" aria-label="Grafik pertumbuhan">
@@ -200,66 +210,27 @@
                     @if(count($childPts) > 0)
                         <polyline points="{{ implode(' ', array_map(fn($p) => round($p[0],1).','.round($p[1],1), $childPts)) }}" fill="none" stroke="var(--p)" stroke-width="3.5"/>
                         @foreach($childPts as $cp)
-                            <circle cx="{{ round($cp[0], 1) }}" cy="{{ round($cp[1], 1) }}" r="6" fill="var(--p)" stroke="#fff" stroke-width="2"/>
+                            @php $msItem = $cp[2]; @endphp
+                            <circle cx="{{ round($cp[0], 1) }}" cy="{{ round($cp[1], 1) }}" r="6" fill="var(--p)" stroke="#fff" stroke-width="2">
+                                <title>{{ $msItem->tanggal->format('d/m/Y') }}: {{ $isBB ? $msItem->bb . ' kg' : $msItem->tb . ' cm' }}</title>
+                            </circle>
                         @endforeach
                     @endif
 
-                    {{-- Label Legenda --}}
-                    <text x="{{ $W - 25 }}" y="30" font-size="11" fill="var(--y)" text-anchor="end">+2 SD</text>
-                    <text x="{{ $W - 25 }}" y="80" font-size="11" fill="var(--mu)" text-anchor="end">Median</text>
-                    <text x="{{ $W - 25 }}" y="130" font-size="11" fill="var(--y)" text-anchor="end">-2 SD</text>
-                    <text x="{{ $W - 25 }}" y="180" font-size="11" fill="var(--r)" text-anchor="end">-3 SD</text>
+                    {{-- Label Legenda Dinamis --}}
+                    <text x="{{ $W - 24 }}" y="{{ round($legendY($ptsSd2pos, 30), 1) }}" font-size="11" font-weight="700" fill="var(--y)" text-anchor="end">+2 SD</text>
+                    <text x="{{ $W - 24 }}" y="{{ round($legendY($ptsSd0, 80), 1) }}" font-size="11" font-weight="700" fill="var(--mu)" text-anchor="end">Median</text>
+                    <text x="{{ $W - 24 }}" y="{{ round($legendY($ptsSd2neg, 130), 1) }}" font-size="11" font-weight="700" fill="var(--y)" text-anchor="end">-2 SD</text>
+                    <text x="{{ $W - 24 }}" y="{{ round($legendY($ptsSd3neg, 180), 1) }}" font-size="11" font-weight="700" fill="var(--r)" text-anchor="end">-3 SD</text>
                 </svg>
+                <div style="display:flex;gap:.75rem;flex-wrap:wrap;font-size:.8rem;color:var(--mu);margin-top:.4rem;">
+                    <span><strong style="color:var(--p);">&#9679;</strong> Pengukuran anak</span>
+                    <span><strong style="color:var(--mu);">&mdash;</strong> Median WHO</span>
+                    <span><strong style="color:var(--y);">- -</strong> &plusmn;2 SD (Batas waspada)</span>
+                    <span><strong style="color:var(--r);">- -</strong> -3 SD (Batas rujukan)</span>
+                </div>
             </div>
         </div>
-
-        @if($child)
-            <div class="card" style="margin-top:1.5rem;">
-                <h3>Pengingat</h3>
-                @if(!empty($reminders) && $reminders->isNotEmpty())
-                    <div style="display:grid;gap:.65rem;margin-top:.75rem;">
-                        @foreach($reminders as $rem)
-                            <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:.75rem .9rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;">
-                                <div>
-                                    <strong>{{ strtoupper(str_replace('_', ' ', $rem->jenis)) }}</strong>
-                                    <span class="tag">{{ $rem->jatuh_tempo->format('d/m/Y') }}</span>
-                                    <div style="font-size:.86rem;color:var(--mu);margin-top:.2rem;">{{ $rem->catatan }}</div>
-                                </div>
-                                <div style="display:flex;gap:.4rem;">
-                                    <form action="{{ route('reminders.selesai', $rem->id) }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="btn sm">Selesai</button>
-                                    </form>
-                                    <form action="{{ route('reminders.tunda', $rem->id) }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="btn o sm">Tunda 7 hari</button>
-                                    </form>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                @else
-                    <p style="font-size:.88rem;color:var(--mu);margin:.5rem 0;">Belum ada pengingat aktif.</p>
-                @endif
-
-                <details style="margin-top:.85rem;">
-                    <summary style="cursor:pointer;font-weight:600;color:var(--d);font-size:.88rem;">+ Tambah Pengingat Imunisasi (Manual)</summary>
-                    <form action="{{ route('reminders.store') }}" method="POST" style="margin-top:.65rem;display:flex;gap:.5rem;flex-wrap:wrap;align-items:flex-end;">
-                        @csrf
-                        <input type="hidden" name="child_id" value="{{ $child->id }}">
-                        <div>
-                            <label for="rem_tgl">Tanggal</label>
-                            <input id="rem_tgl" type="date" name="jatuh_tempo" required style="margin:0;">
-                        </div>
-                        <div style="flex:1;min-width:180px;">
-                            <label for="rem_cat">Catatan</label>
-                            <input id="rem_cat" type="text" name="catatan" placeholder="Misal: Imunisasi campak" style="margin:0;">
-                        </div>
-                        <button type="submit" class="btn sm">Simpan</button>
-                    </form>
-                </details>
-            </div>
-        @endif
     </div>
 </section>
 
@@ -313,7 +284,7 @@
                 @if(!empty($reminders) && $reminders->isNotEmpty())
                     <div style="display:grid;gap:.65rem;margin-top:.75rem;">
                         @foreach($reminders as $rem)
-                            <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:.75rem .9rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;">
+                            <div class="surface-box" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
                                 <div>
                                     <strong>{{ strtoupper(str_replace('_', ' ', $rem->jenis)) }}</strong>
                                     <span class="tag">{{ $rem->jatuh_tempo->format('d/m/Y') }}</span>

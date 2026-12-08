@@ -19,7 +19,16 @@
             @csrf
             <div class="card">
                 <h2>Daftar Template Resep MPASI</h2>
-                <table style="margin-top:1rem">
+                <div class="filter-bar">
+                    <input type="search" id="filterResepNama" placeholder="Cari nama resep atau bahan..." aria-label="Cari resep">
+                    <select id="filterResepStatus" aria-label="Filter status validasi">
+                        <option value="">Semua Status</option>
+                        <option value="valid">Tervalidasi</option>
+                        <option value="unvalid">Belum Tervalidasi</option>
+                    </select>
+                </div>
+                <div class="table-scroll">
+                <table style="margin-top:1rem" id="tabelValidasiResep">
                     <thead>
                         <tr>
                             <th style="width:50px;">Valid</th>
@@ -30,7 +39,7 @@
                     </thead>
                     <tbody>
                         @foreach($recipes as $r)
-                            <tr>
+                            <tr data-nama="{{ strtolower($r->nama . ' ' . $r->ingredients->map(fn ($i) => $i->food?->nama)->implode(' ')) }}" data-status="{{ $r->status_validasi ? 'valid' : 'unvalid' }}">
                                 <td style="text-align:center;">
                                     <input type="checkbox" name="validasi[]" value="{{ $r->id }}" {{ $r->status_validasi ? 'checked' : '' }} style="width:20px;height:20px;margin:0;">
                                 </td>
@@ -45,6 +54,7 @@
                         @endforeach
                     </tbody>
                 </table>
+                </div>
                 <div style="margin-top:1.5rem">
                     <button type="submit" class="btn">Simpan Status Validasi</button>
                 </div>
@@ -56,6 +66,7 @@
             <p style="font-size:.88rem;color:var(--mu);margin-bottom:1rem;">
                 Orang tua hanya melihat kartu panduan yang sudah berstatus Tervalidasi.
             </p>
+            <div class="table-scroll">
             <table>
                 <thead>
                     <tr>
@@ -77,7 +88,7 @@
                             <td>
                                 <span class="tag">{{ $p->referensi_id }}</span>
                                 @if($p->perlu_verifikasi)
-                                    <span class="tag" style="background:#fef3c7;color:#92400e;">perlu verifikasi</span>
+                                    <span class="tag" style="background:var(--warn-bg);border:1px solid var(--warn-bd);color:var(--tx);">perlu verifikasi</span>
                                 @endif
                             </td>
                             <td>
@@ -97,8 +108,27 @@
                     @endforeach
                 </tbody>
             </table>
+            </div>
         </div>
     </div>
 </section>
+<script>
+    (function () {
+        const searchEl = document.getElementById('filterResepNama');
+        const statusEl = document.getElementById('filterResepStatus');
+        const rows = document.querySelectorAll('#tabelValidasiResep tbody tr');
+        function applyFilter() {
+            const q = (searchEl?.value || '').trim().toLowerCase();
+            const s = (statusEl?.value || '').trim();
+            rows.forEach((tr) => {
+                const matchQ = !q || (tr.dataset.nama || '').includes(q);
+                const matchS = !s || tr.dataset.status === s;
+                tr.style.display = (matchQ && matchS) ? '' : 'none';
+            });
+        }
+        searchEl?.addEventListener('input', applyFilter);
+        statusEl?.addEventListener('change', applyFilter);
+    })();
+</script>
 @endsection
 

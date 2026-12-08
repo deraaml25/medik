@@ -95,7 +95,8 @@ class AdminDashboardController extends Controller
             'user_id' => auth()->id(),
             'aksi' => 'validasi_panduan_mpasi',
             'objek' => 'panduan_mpasi:'.$panduan->id,
-            'ringkasan' => ($statusBaru ? 'Memvalidasi' : 'Membatalkan validasi')." panduan: {$panduan->judul} ({$panduan->referensi_id})",
+            'detail' => ($statusBaru ? 'Memvalidasi' : 'Membatalkan validasi')." panduan: {$panduan->judul} ({$panduan->referensi_id})",
+            'waktu' => now(),
         ]);
 
         return back()->with('success', "Status validasi panduan '{$panduan->judul}' berhasil diperbarui.");

@@ -10,6 +10,7 @@ use App\Models\Child;
 use App\Models\Measurement;
 use App\Models\NutritionStatus;
 use App\Services\NutrisiService;
+use App\Services\ReminderService;
 use App\Services\ZScoreService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -20,7 +21,8 @@ class ChildController extends Controller
 {
     public function __construct(
         protected ZScoreService $zScoreService,
-        protected NutrisiService $nutrisiService
+        protected NutrisiService $nutrisiService,
+        protected ReminderService $reminderService
     ) {}
 
     public function index(): View
@@ -39,7 +41,13 @@ class ChildController extends Controller
         $child = $user->children()->first();
 
         if ($child) {
+            $dobLama = $child->tanggal_lahir?->format('Y-m-d');
+            $jkLama = $child->jenis_kelamin;
             $child->update($validated);
+            if ($dobLama !== $child->tanggal_lahir?->format('Y-m-d') || $jkLama !== $child->jenis_kelamin) {
+                $this->hitungUlangRiwayat($child);
+            }
+            $this->reminderService->hasilkanUntukAnak($child->fresh('latestMeasurement'));
             $pesan = 'Profil anak berhasil diperbarui.';
         } else {
             $child = $user->children()->create($validated);
@@ -49,6 +57,7 @@ class ChildController extends Controller
                 'nominal_harian' => 25000,
                 'wilayah' => 'nasional',
             ]);
+            $this->reminderService->hasilkanUntukAnak($child);
             $pesan = 'Profil anak berhasil disimpan.';
         }
 
@@ -127,6 +136,8 @@ class ChildController extends Controller
             'perlu_verifikasi' => (bool) ($hasil['perlu_verifikasi'] ?? false),
         ]);
 
+        $this->reminderService->hasilkanUntukAnak($child->fresh('latestMeasurement'));
+
         return redirect()->route('dashboard')->with('success', 'Pengukuran berhasil disimpan dan status gizi telah dihitung.');
     }
 
@@ -155,5 +166,46 @@ class ChildController extends Controller
         ]);
 
         return redirect()->route('dashboard')->with('success', 'Seluruh data anak dan pengukurannya berhasil dihapus.');
+    }
+
+    /**
+     * Hitung ulang status gizi seluruh riwayat pengukuran saat tanggal lahir atau jenis kelamin anak diperbarui.
+     */
+    protected function hitungUlangRiwayat(Child $child): void
+    {
+        $measurements = $child->measurements()->orderBy('tanggal', 'asc')->get();
+        $bbSebelumnya = null;
+        $tanggalSebelumnya = null;
+
+        foreach ($measurements as $ms) {
+            $hasil = $this->nutrisiService->analisisPengukuran(
+                $child->tanggal_lahir->format('Y-m-d'),
+                $child->jenis_kelamin,
+                $ms->tanggal->format('Y-m-d'),
+                (float) $ms->bb,
+                (float) $ms->tb,
+                $bbSebelumnya,
+                $ms->cara_ukur,
+                $tanggalSebelumnya
+            );
+
+            if ($hasil['dapat_dihitung'] ?? false) {
+                $ms->nutritionStatus()->updateOrCreate(
+                    ['measurement_id' => $ms->id],
+                    [
+                        'z_bbu' => $hasil['z_bbu'],
+                        'z_tbu' => $hasil['z_tbu'],
+                        'z_bbtb' => $hasil['z_bbtb'],
+                        'kategori' => $hasil['kategori'],
+                        'level' => $hasil['level'],
+                        'tipe' => $hasil['tipe'] ?? [],
+                        'perlu_verifikasi' => (bool) ($hasil['perlu_verifikasi'] ?? false),
+                    ]
+                );
+            }
+
+            $bbSebelumnya = (float) $ms->bb;
+            $tanggalSebelumnya = $ms->tanggal->format('Y-m-d');
+        }
     }
 }

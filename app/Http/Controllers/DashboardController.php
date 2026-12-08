@@ -52,6 +52,7 @@ class DashboardController extends Controller
                     'z_bbtb' => $latest->nutritionStatus->z_bbtb,
                     'kategori' => $latest->nutritionStatus->kategori,
                     'level' => $latest->nutritionStatus->level,
+                    'tipe' => $latest->nutritionStatus->tipe ?? [],
                     'kat_bbu' => $this->nutrisiService->klasifikasiBbu($latest->nutritionStatus->z_bbu),
                     'kat_tbu' => $this->nutrisiService->klasifikasiTbu($latest->nutritionStatus->z_tbu),
                     'kat_bbtb' => $this->nutrisiService->klasifikasiBbtb($latest->nutritionStatus->z_bbtb),

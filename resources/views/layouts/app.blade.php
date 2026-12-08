@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>@yield('title', 'SUAP SEHAT')</title>
     <meta name="color-scheme" content="light dark">
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+    @vite(['resources/js/app.js'])
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
     @yield('styles')
 </head>
@@ -32,7 +32,7 @@
                 @endif
                 <form action="{{ route('logout') }}" method="POST" style="display:inline;margin:0;">
                     @csrf
-                    <button type="submit">Keluar</button>
+                    <button type="submit" class="nav-logout">Keluar</button>
                 </form>
             </nav>
         </div>
@@ -74,6 +74,15 @@
             window._toastTimeout = setTimeout(() => {
                 el.style.display = 'none';
             }, 3200);
+        }
+
+        function togglePassword(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            btn.textContent = isHidden ? 'Tutup' : 'Lihat';
+            btn.setAttribute('aria-pressed', String(isHidden));
         }
     </script>
     @yield('scripts')

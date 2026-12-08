@@ -19,13 +19,19 @@
             <input id="email" name="email" type="email" value="{{ old('email') }}" required>
 
             <label for="password">Kata Sandi</label>
-            <input id="password" name="password" type="password" minlength="10" required>
+            <div class="pw-wrap">
+                <input id="password" name="password" type="password" minlength="10" required>
+                <button type="button" class="pw-toggle" onclick="togglePassword('password', this)" aria-pressed="false" aria-label="Tampilkan atau sembunyikan kata sandi">Lihat</button>
+            </div>
             <small style="display:block;color:var(--mu);margin:-.4rem 0 .8rem;font-size:.82rem;">
                 Minimal 10 karakter dan harus mengandung huruf serta angka.
             </small>
 
             <label for="password_confirmation">Ulangi Kata Sandi</label>
-            <input id="password_confirmation" name="password_confirmation" type="password" required>
+            <div class="pw-wrap">
+                <input id="password_confirmation" name="password_confirmation" type="password" required>
+                <button type="button" class="pw-toggle" onclick="togglePassword('password_confirmation', this)" aria-pressed="false" aria-label="Tampilkan atau sembunyikan konfirmasi kata sandi">Lihat</button>
+            </div>
 
             <div style="margin:1rem 0;">
                 <label style="display:flex;gap:.6rem;align-items:flex-start;font-size:.85rem;line-height:1.4;">
