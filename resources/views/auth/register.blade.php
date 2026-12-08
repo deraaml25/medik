@@ -3,7 +3,6 @@
 @section('title', 'Pendaftaran Akun - SUAP SEHAT')
 
 @section('content')
-@include('partials.auth-bg')
 <section class="auth-scene">
     <div class="wrap auth-card-wrap">
         <a href="{{ route('login') }}" class="back-link">

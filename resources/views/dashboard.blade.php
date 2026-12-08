@@ -30,7 +30,7 @@
     }
 @endphp
 
-<section class="hero">
+<section class="hero hero-interactive">
     <div class="wrap">
         <div>
             @if(!$child)
@@ -60,6 +60,8 @@
         </div>
 
         {{-- Ilustrasi Anak SVG Dinamis (Perempuan berkuncir/rok, Laki-laki pendek/kaos) --}}
+        <div class="kid-wrap" id="heroKid" title="Tumbuh kembang si kecil">
+        <span class="kid-aura" aria-hidden="true"></span>
         <svg class="kid" viewBox="0 0 360 260" aria-hidden="true">
             <circle cx="300" cy="46" r="26" fill="#F7D96B"/>
             <circle cx="300" cy="46" r="38" fill="none" stroke="#F7D96B" stroke-width="6" stroke-dasharray="3 10"/>
@@ -84,8 +86,16 @@
                 <path d="M152 160l-24-14M208 160l24-14" stroke="#EBC3A5" stroke-width="8" stroke-linecap="round"/>
             </g>
         </svg>
+        </div>
     </div>
 </section>
+<script>
+    document.getElementById('heroKid')?.addEventListener('click', () => {
+        if (typeof window.toast === 'function') {
+            window.toast('Pantau rutin berat & tinggi badan si kecil setiap bulan ya!');
+        }
+    });
+</script>
 
 @if($child && $analysis)
 <section class="bn b1">

@@ -183,5 +183,13 @@ class PerbaikanDevelopTest extends TestCase
         $user = User::factory()->create(['role' => 'ortu']);
         $this->actingAs($user)->get('/register')->assertRedirect('/dashboard');
         $this->actingAs($user)->get('/lupa-password')->assertRedirect('/dashboard');
+
+        foreach (['/dashboard', '/anak', '/resep'] as $path) {
+            $pageRes = $this->actingAs($user)->get($path);
+            $pageRes->assertOk();
+            $pageRes->assertSee('ambient-spotlight');
+            $pageRes->assertSee('auth-bg-orbs');
+            $pageRes->assertSee('hero-interactive');
+        }
     }
 }

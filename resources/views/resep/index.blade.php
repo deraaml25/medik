@@ -3,7 +3,7 @@
 @section('title', 'Resep MPASI - SUAP SEHAT')
 
 @section('content')
-<section class="hero" style="padding-bottom:2rem">
+<section class="hero hero-interactive" style="padding-bottom:2rem">
     <div class="wrap" style="grid-template-columns:1fr">
         <div>
             <a href="{{ route('dashboard') }}" class="back-link">

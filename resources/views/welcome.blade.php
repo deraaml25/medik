@@ -4,7 +4,6 @@
 
 @section('content')
 <section class="hero hero-login">
-    @include('partials.auth-bg')
     <div class="wrap">
         <div>
             <h1 class="hero-title-glow">SUAP SEHAT</h1>

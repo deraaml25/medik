@@ -12,6 +12,7 @@
     @yield('styles')
 </head>
 <body>
+    @include('partials.auth-bg')
     @auth
     <header style="position:relative;z-index:2;">
         <div class="wrap top">
