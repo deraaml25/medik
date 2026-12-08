@@ -44,9 +44,9 @@
                     <label>Jenis Kelamin</label>
                     <div class="gb" style="margin-bottom:.8rem">
                         @php
-                            $curG = old('jenis_kelamin', $child->jenis_kelamin ?? 'P');
+                            $curG = old('jenis_kelamin', $child->jenis_kelamin ?? null);
                         @endphp
-                        <input type="radio" name="jenis_kelamin" id="radioP" value="P" {{ $curG === 'P' ? 'checked' : '' }} onchange="switchTheme('g')">
+                        <input type="radio" name="jenis_kelamin" id="radioP" value="P" {{ $curG === 'P' ? 'checked' : '' }} onchange="switchTheme('g')" required>
                         <label for="radioP" class="gg">Perempuan</label>
 
                         <input type="radio" name="jenis_kelamin" id="radioL" value="L" {{ $curG === 'L' ? 'checked' : '' }} onchange="switchTheme('b')">
