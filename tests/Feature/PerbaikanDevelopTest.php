@@ -166,6 +166,13 @@ class PerbaikanDevelopTest extends TestCase
 
     public function test_halaman_register_menampilkan_ikon_mata_tombol_kembali_dan_redirect_bila_sudah_login(): void
     {
+        $loginRes = $this->get('/');
+        $loginRes->assertOk();
+        $loginRes->assertSee('hero-login');
+        $loginRes->assertSee('auth-bg-orbs');
+        $loginRes->assertSee('btn-glow');
+        $loginRes->assertSee('data-eye-open', false);
+
         $guestRes = $this->get('/register');
         $guestRes->assertOk();
         $guestRes->assertSee('Kembali ke Masuk');

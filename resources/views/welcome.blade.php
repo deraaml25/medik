@@ -3,44 +3,48 @@
 @section('title', 'SUAP SEHAT - Keputusan Cerdas MPASI Pangan Lokal')
 
 @section('content')
-<section class="hero">
+<section class="hero hero-login">
+    @include('partials.auth-bg')
     <div class="wrap">
         <div>
-            <h1>SUAP SEHAT</h1>
+            <h1 class="hero-title-glow">SUAP SEHAT</h1>
             <p>Pantau tumbuh kembang si kecil dan dapatkan menu MPASI dari pangan lokal yang pas dengan anggaran keluarga.</p>
-            
-            {{-- Animasi mangkuk MP-ASI --}}
-            <svg class="bowl" viewBox="0 0 240 200" aria-hidden="true">
-                <g class="steam">
-                    <path d="M90 60c-12-14 12-24 0-40"/>
-                    <path d="M120 62c-12-14 12-24 0-44"/>
-                    <path d="M150 60c-12-14 12-24 0-40"/>
-                </g>
-                <g class="bd">
-                    <path d="M30 100a90 85 0 0 0 180 0z" fill="var(--p)"/>
-                    <ellipse cx="120" cy="100" rx="90" ry="16" fill="var(--s)"/>
-                    <ellipse cx="120" cy="100" rx="80" ry="11" fill="#FFC85C"/>
-                    <circle cx="95" cy="98" r="5" fill="#7CC576"/>
-                    <circle cx="130" cy="101" r="5" fill="#F58A5B"/>
-                    <circle cx="150" cy="97" r="4" fill="#7CC576"/>
-                </g>
-                <g class="spoon">
-                    <rect x="196" y="50" width="9" height="95" rx="4" fill="var(--d)"/>
-                    <ellipse cx="200" cy="42" rx="15" ry="22" fill="var(--d)"/>
-                </g>
-            </svg>
+
+            {{-- Animasi mangkuk MP-ASI interaktif --}}
+            <div class="bowl-wrap" id="heroBowl" title="Klik untuk sapaan hangat">
+                <span class="bowl-aura" aria-hidden="true"></span>
+                <svg class="bowl" viewBox="0 0 240 200" aria-hidden="true">
+                    <g class="steam">
+                        <path d="M90 60c-12-14 12-24 0-40"/>
+                        <path d="M120 62c-12-14 12-24 0-44"/>
+                        <path d="M150 60c-12-14 12-24 0-40"/>
+                    </g>
+                    <g class="bd">
+                        <path d="M30 100a90 85 0 0 0 180 0z" fill="var(--p)"/>
+                        <ellipse cx="120" cy="100" rx="90" ry="16" fill="var(--s)"/>
+                        <ellipse cx="120" cy="100" rx="80" ry="11" fill="#FFC85C"/>
+                        <circle cx="95" cy="98" r="5" fill="#7CC576"/>
+                        <circle cx="130" cy="101" r="5" fill="#F58A5B"/>
+                        <circle cx="150" cy="97" r="4" fill="#7CC576"/>
+                    </g>
+                    <g class="spoon">
+                        <rect x="196" y="50" width="9" height="95" rx="4" fill="var(--d)"/>
+                        <ellipse cx="200" cy="42" rx="15" ry="22" fill="var(--d)"/>
+                    </g>
+                </svg>
+            </div>
         </div>
 
         {{-- Form Login Samping --}}
-        <form class="card" method="POST" action="{{ route('login.post') }}">
+        <form class="card auth-card" method="POST" action="{{ route('login.post') }}">
             @csrf
             <h2>Masuk</h2>
-            <p style="color:var(--mu);margin:.2rem 0 1rem;font-size:.9rem;">
+            <p style="color:var(--mu);margin:.25rem 0 1rem;font-size:.9rem;">
                 Masuk menggunakan akun orang tua atau admin gizi Anda untuk memantau tumbuh kembang anak.
             </p>
 
             <label for="em">Email</label>
-            <input id="em" name="email" type="email" autocomplete="username" value="{{ old('email') }}" required>
+            <input id="em" name="email" type="email" placeholder="nama@email.com" autocomplete="username" value="{{ old('email') }}" required>
 
             <label for="pw">Kata sandi</label>
             <div class="pw-wrap">
@@ -50,11 +54,11 @@
                 </button>
             </div>
 
-            <p style="text-align:right;margin:-.3rem 0 .9rem;font-size:.85rem;">
+            <p style="text-align:right;margin:-.25rem 0 .95rem;font-size:.85rem;">
                 <a href="{{ route('password.request') }}" class="auth-link">Lupa password?</a>
             </p>
 
-            <button type="submit" class="btn" style="width:100%">Masuk</button>
+            <button type="submit" class="btn btn-glow" style="width:100%">Masuk</button>
 
             <p class="auth-footer">
                 Belum punya akun? <a href="{{ route('register') }}" class="auth-link">Daftar Akun Baru</a>
@@ -136,4 +140,11 @@
         </div>
     </div>
 </section>
+<script>
+    document.getElementById('heroBowl')?.addEventListener('click', () => {
+        if (typeof window.toast === 'function') {
+            window.toast('Hangat, bergizi, dan pas anggaran untuk si kecil!');
+        }
+    });
+</script>
 @endsection

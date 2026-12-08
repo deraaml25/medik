@@ -14,10 +14,14 @@
         }
         const root = document.documentElement;
         window.addEventListener('pointermove', (e) => {
-            const x = ((e.clientX / Math.max(window.innerWidth, 1)) * 100).toFixed(2) + '%';
-            const y = ((e.clientY / Math.max(window.innerHeight, 1)) * 100).toFixed(2) + '%';
-            root.style.setProperty('--mx', x);
-            root.style.setProperty('--my', y);
+            const container = document.querySelector('.hero-login, .auth-scene');
+            if (container) {
+                const rect = container.getBoundingClientRect();
+                const x = (((e.clientX - rect.left) / Math.max(rect.width, 1)) * 100).toFixed(2) + '%';
+                const y = (((e.clientY - rect.top) / Math.max(rect.height, 1)) * 100).toFixed(2) + '%';
+                root.style.setProperty('--mx', x);
+                root.style.setProperty('--my', y);
+            }
         }, { passive: true });
     })();
 </script>
