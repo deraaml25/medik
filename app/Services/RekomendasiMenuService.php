@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\Cache;
 
 class RekomendasiMenuService
 {
+    /** Harga cadangan (Rp/100 g) bila bahan belum punya harga sama sekali. */
+    private const HARGA_CADANGAN_PER_100G = 2000.0;
+
     /**
      * Faktor porsi berdasarkan usia anak:
      * - 6-8 bulan: x1.0
@@ -302,7 +305,7 @@ class RekomendasiMenuService
                     $mengandungHewani = true;
                 }
 
-                $hargaPer100g = $food->latestPrice ? $food->latestPrice->harga_per_100g : 2000.0;
+                $hargaPer100g = $food->latestPrice?->harga_per_100g ?? self::HARGA_CADANGAN_PER_100G;
                 $gramDibutuhkan = $ing->gram_dasar_6_8_bulan * $faktor;
                 $biayaBahan = ($gramDibutuhkan * $hargaPer100g) / 100.0;
                 $totalBiayaResep += $biayaBahan;
@@ -568,7 +571,7 @@ class RekomendasiMenuService
             $minimalHewani = KebijakanMenu::untuk($tipeStatus, $level)['minimal_hewani'];
             $giziService = new GiziMenuService;
 
-            $semuaResep = RecipeTemplate::with(['ingredients.food.prices'])
+            $semuaResep = RecipeTemplate::with(['ingredients.food.latestPrice'])
                 ->where('status_validasi', true)
                 ->get();
 
@@ -600,7 +603,7 @@ class RekomendasiMenuService
                         $mengandungHewani = true;
                     }
                     $gramAktual = round($ing->gram_dasar_6_8_bulan * $faktor, 1);
-                    $hargaPer100g = $food->prices->where('wilayah', 'nasional')->first()?->harga_per_100g ?? 0;
+                    $hargaPer100g = $food->latestPrice?->harga_per_100g ?? self::HARGA_CADANGAN_PER_100G;
                     $biayaBahan = ($gramAktual / 100) * $hargaPer100g;
                     $totalBiayaResep += $biayaBahan;
 
