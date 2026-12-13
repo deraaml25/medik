@@ -10,6 +10,8 @@ class RecipeTemplate extends Model
     protected $fillable = [
         'nama',
         'langkah',
+        'usia_min_bulan',
+        'tekstur',
         'status_validasi',
     ];
 
@@ -17,6 +19,7 @@ class RecipeTemplate extends Model
     {
         return [
             'status_validasi' => 'boolean',
+            'usia_min_bulan' => 'integer',
         ];
     }
 

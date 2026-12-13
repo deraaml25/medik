@@ -15,6 +15,7 @@ class RecipeSeeder extends Seeder
      * - 9 resep MP-ASI usia 6–23 bulan dari Buku Resep Makanan Lokal Balita dan Ibu Hamil (Kemenkes RI)
      * - 6 resep padat gizi kategori menengah–premium
      * Seluruh gram dasar dinormalisasi ke basis usia 6–8 bulan (faktor 1x).
+     * usia_min_bulan & tekstur: lumat (6–8), lembik/cincang (9–11), keluarga (12–23) mengikuti R9.
      */
     public function run(): void
     {
@@ -24,6 +25,8 @@ class RecipeSeeder extends Seeder
                 'nama' => 'Bubur lele bayam',
                 'langkah' => 'Kukus lele, buang duri. Masak beras jadi bubur, masukkan bayam dan lele, tambah minyak/santan. Saring sesuai tekstur usia anak.',
                 'status_validasi' => true,
+                'usia_min_bulan' => 6, // R9 // TODO-AHLI-GIZI
+                'tekstur' => 'lumat', // R9
                 'ingredients' => [
                     ['kode' => 'beras', 'gram' => 20],
                     ['kode' => 'lele', 'gram' => 20],
@@ -35,6 +38,8 @@ class RecipeSeeder extends Seeder
                 'nama' => 'Tim hati ayam wortel',
                 'langkah' => 'Rebus hati ayam dan wortel sampai empuk, tim bersama beras dan minyak. Hati ayam sangat kaya zat besi untuk cegah anemia.',
                 'status_validasi' => true,
+                'usia_min_bulan' => 6, // R9 // TODO-AHLI-GIZI
+                'tekstur' => 'lumat', // R9
                 'ingredients' => [
                     ['kode' => 'beras', 'gram' => 20],
                     ['kode' => 'hati', 'gram' => 15],
@@ -46,6 +51,8 @@ class RecipeSeeder extends Seeder
                 'nama' => 'Bubur telur labu kuning',
                 'langkah' => 'Masak beras dan labu kuning sampai lunak, masukkan telur kocok saat mendidih, aduk merata sampai matang penuh dan lembut.',
                 'status_validasi' => true,
+                'usia_min_bulan' => 6, // R9 // TODO-AHLI-GIZI
+                'tekstur' => 'lumat', // R9
                 'ingredients' => [
                     ['kode' => 'beras', 'gram' => 20],
                     ['kode' => 'telur', 'gram' => 25],
@@ -57,6 +64,8 @@ class RecipeSeeder extends Seeder
                 'nama' => 'Bubur ayam kentang',
                 'langkah' => 'Rebus kentang, daging ayam cincang, wortel, dan sedikit minyak hingga lunak. Haluskan atau cincang sesuai tekstur usia anak.',
                 'status_validasi' => true,
+                'usia_min_bulan' => 6, // R9 // TODO-AHLI-GIZI
+                'tekstur' => 'lumat', // R9
                 'ingredients' => [
                     ['kode' => 'kentang', 'gram' => 40],
                     ['kode' => 'ayam', 'gram' => 20],
@@ -68,6 +77,8 @@ class RecipeSeeder extends Seeder
                 'nama' => 'Tim tahu tempe bayam',
                 'langkah' => 'Kukus tahu dan tempe hingga matang, tim bersama beras dan daun bayam muda. Tambahkan santan/minyak kelapa untuk lemak sehat.',
                 'status_validasi' => true,
+                'usia_min_bulan' => 6, // R9 // TODO-AHLI-GIZI
+                'tekstur' => 'lumat', // R9
                 'ingredients' => [
                     ['kode' => 'beras', 'gram' => 20],
                     ['kode' => 'tahu', 'gram' => 25],
@@ -80,6 +91,8 @@ class RecipeSeeder extends Seeder
                 'nama' => 'Puree pisang alpukat',
                 'langkah' => 'Kupas pisang matang dan alpukat mentega. Lumatkan bersama menggunakan garpu atau saringan kawat. Sangat lezat untuk makanan selingan.',
                 'status_validasi' => true,
+                'usia_min_bulan' => 6, // R9 // TODO-AHLI-GIZI
+                'tekstur' => 'lumat', // R9
                 'ingredients' => [
                     ['kode' => 'pisang', 'gram' => 40],
                     ['kode' => 'alpukat', 'gram' => 25],
@@ -89,6 +102,8 @@ class RecipeSeeder extends Seeder
                 'nama' => 'Ubi ikan lele',
                 'langkah' => 'Kukus ubi jalar, wortel, dan fillet ikan lele hingga matang empuk. Haluskan bersama minyak kelapa sesuai tahap tekstur anak.',
                 'status_validasi' => true,
+                'usia_min_bulan' => 6, // R9 // TODO-AHLI-GIZI
+                'tekstur' => 'lumat', // R9
                 'ingredients' => [
                     ['kode' => 'ubi', 'gram' => 40],
                     ['kode' => 'lele', 'gram' => 20],
@@ -102,6 +117,8 @@ class RecipeSeeder extends Seeder
                 'nama' => 'Bubur Singkong Kukuruyuk Saus Jeruk',
                 'langkah' => 'Rebus air kaldu ayam, masukkan singkong putih rebus halus, ikan kembung cincang, daging ayam, dan minyak kelapa, aduk hingga setengah matang. Masukkan bayam iris halus dan aduk hingga matang. Angkat, haluskan sesuai tekstur usia anak, lalu tuang perasan sari jeruk manis sebelum disajikan.',
                 'status_validasi' => true,
+                'usia_min_bulan' => 6, // R9 // TODO-AHLI-GIZI
+                'tekstur' => 'lumat', // R9
                 'ingredients' => [
                     ['kode' => 'singkong', 'gram' => 60],
                     ['kode' => 'kembung', 'gram' => 20],
@@ -115,6 +132,8 @@ class RecipeSeeder extends Seeder
                 'nama' => 'Bubur Ikan Jagung',
                 'langkah' => 'Rebus ikan, tempe, dan potongan pisang kepok hingga matang. Sesaat akan matang masukkan daun kangkung iris tipis, angkat lalu saring atau cincang sesuai usia. Cairkan tepung jagung dengan sedikit air, masak bersama sisa air dan minyak kelapa hingga mengental. Campurkan hasil olahan ikan dan sayur, aduk rata.',
                 'status_validasi' => true,
+                'usia_min_bulan' => 6, // R9 // TODO-AHLI-GIZI
+                'tekstur' => 'lumat', // R9
                 'ingredients' => [
                     ['kode' => 'tepung_jagung', 'gram' => 15],
                     ['kode' => 'kembung', 'gram' => 10],
@@ -128,6 +147,8 @@ class RecipeSeeder extends Seeder
                 'nama' => 'Nasi Tim Ikan Telur Puyuh Wortel',
                 'langkah' => 'Masukkan beras, ikan segar halus, telur puyuh, dan minyak kelapa ke dalam mangkok tim. Tambahkan air kaldu lalu tim hingga setengah matang. Masukkan wortel dan tomat cincang, tim kembali sampai matang lunak. Angkat dan sajikan dengan saus pepaya halus.',
                 'status_validasi' => true,
+                'usia_min_bulan' => 9, // R9 // TODO-AHLI-GIZI: nasi tim
+                'tekstur' => 'lembik', // R9
                 'ingredients' => [
                     ['kode' => 'beras', 'gram' => 16.7],
                     ['kode' => 'mujair', 'gram' => 13.3],
@@ -142,6 +163,8 @@ class RecipeSeeder extends Seeder
                 'nama' => 'Nasi Tim Ayam Lele Cincang + Sari Jeruk',
                 'langkah' => 'Tumis bawang merah, bawang putih, dan irisan bawang bombay dengan sedikit minyak hingga harum. Masukkan daging ayam cincang, daging ikan lele tanpa duri, dan wortel, tambah air secukupnya lalu masak hingga matang dan mengental. Tuang ke atas tim nasi hangat sesuai tekstur usia dan sajikan bersama jeruk manis.',
                 'status_validasi' => true,
+                'usia_min_bulan' => 9, // R9 // TODO-AHLI-GIZI: nasi tim cincang
+                'tekstur' => 'lembik', // R9
                 'ingredients' => [
                     ['kode' => 'beras', 'gram' => 13.3],
                     ['kode' => 'ayam', 'gram' => 10],
@@ -155,6 +178,8 @@ class RecipeSeeder extends Seeder
                 'nama' => 'Nasi Tim Ikan Telur Sayuran',
                 'langkah' => 'Masak kaldu ayam, beras/nasi, minyak kelapa, dan ikan kembung suwir halus hingga lunak menjadi tim lembut. Masukkan irisan sawi hijau dan tomat cincang, masak hingga layu dan matang. Tuangkan kocokan telur puyuh, aduk perlahan sampai matang merata.',
                 'status_validasi' => true,
+                'usia_min_bulan' => 9, // R9 // TODO-AHLI-GIZI: nasi tim
+                'tekstur' => 'lembik', // R9
                 'ingredients' => [
                     ['kode' => 'beras', 'gram' => 16.7],
                     ['kode' => 'telur_puyuh', 'gram' => 13.3],
@@ -168,6 +193,8 @@ class RecipeSeeder extends Seeder
                 'nama' => 'Tim Ikan Manado',
                 'langkah' => 'Masukkan jagung muda pipil tumbuk kasar, labu kuning potong dadu, ikan segar cincang, dan telur ayam ke dalam mangkok tim. Tambahkan air kaldu lalu tim hingga setengah matang. Masukkan daun kangkung iris, tomat buang kulit, potongan pisang, dan minyak kelapa, tim lagi hingga semua bahan matang lunak.',
                 'status_validasi' => true,
+                'usia_min_bulan' => 9, // R9 // TODO-AHLI-GIZI: jagung tumbuk kasar
+                'tekstur' => 'lembik', // R9
                 'ingredients' => [
                     ['kode' => 'jagung', 'gram' => 27.3],
                     ['kode' => 'labu', 'gram' => 27.3],
@@ -183,6 +210,8 @@ class RecipeSeeder extends Seeder
                 'nama' => 'Soto Lamongan + Jeruk',
                 'langkah' => 'Rebus daging ayam dengan serai, daun salam, dan lengkuas hingga empuk. Tumis bumbu kuning (bawang, kunyit, jahe, kemiri) dengan sedikit minyak lalu masukkan ke rebusan ayam. Siapkan nasi lunak, soun rendam, wortel rebus, suwiran ayam, dan telur puyuh rebus, siram kuah soto hangat dan lengkapi dengan jeruk manis.',
                 'status_validasi' => true,
+                'usia_min_bulan' => 12, // R9 // TODO-AHLI-GIZI: soto berbumbu dengan soun
+                'tekstur' => 'keluarga', // R9
                 'ingredients' => [
                     ['kode' => 'beras', 'gram' => 11.4],
                     ['kode' => 'ayam', 'gram' => 11.4],
@@ -197,6 +226,8 @@ class RecipeSeeder extends Seeder
                 'nama' => 'Sup Ikan Air Tawar Labu Kuning',
                 'langkah' => 'Didihkan kaldu, masukkan minyak, kentang potong dadu, kacang merah empuk, dan labu kuning hingga setengah matang. Masukkan suwiran ikan mujair tanpa duri dan masak hingga matang. Tuang tomat dadu dan kocokan telur puyuh sambil diaduk perlahan sampai berserabut matang.',
                 'status_validasi' => true,
+                'usia_min_bulan' => 9, // R9 // TODO-AHLI-GIZI: potongan dadu, kacang merah
+                'tekstur' => 'lembik', // R9
                 'ingredients' => [
                     ['kode' => 'kentang', 'gram' => 31.8],
                     ['kode' => 'labu', 'gram' => 22.7],
@@ -211,6 +242,8 @@ class RecipeSeeder extends Seeder
                 'nama' => 'Nugget Sayuran Ayam Ubi',
                 'langkah' => 'Haluskan ubi jalar rebus, campur rata dengan bayam cincang, wortel parut, daging ayam giling, bawang putih halus, dan sebagian kocokan telur. Bentuk bulat pipih seukuran gigitan anak, celupkan ke sisa kocokan telur, lalu goreng dalam minyak hangat secukupnya hingga matang keemasan.',
                 'status_validasi' => true,
+                'usia_min_bulan' => 9, // R9 // TODO-AHLI-GIZI: finger food
+                'tekstur' => 'lembik', // R9
                 'ingredients' => [
                     ['kode' => 'ubi', 'gram' => 34.1],
                     ['kode' => 'telur', 'gram' => 11.4],
@@ -226,6 +259,8 @@ class RecipeSeeder extends Seeder
                 'nama' => 'Nasi Bola-bola Daging Sapi Brokoli',
                 'langkah' => 'Tumis bawang putih dengan mentega hingga harum, masukkan daging sapi giling dan tempe tumbuk hingga matang. Masak beras merah jadi nasi tim lunak, sajikan bersama bola-bola daging sapi dan kuntum brokoli kukus cincang halus.',
                 'status_validasi' => true,
+                'usia_min_bulan' => 9, // R9 // TODO-AHLI-GIZI: finger food, beras merah
+                'tekstur' => 'lembik', // R9
                 'ingredients' => [
                     ['kode' => 'beras_merah', 'gram' => 20],
                     ['kode' => 'daging_sapi', 'gram' => 30],
@@ -238,6 +273,8 @@ class RecipeSeeder extends Seeder
                 'nama' => 'Tim Kentang Ikan Tenggiri Susu Keju',
                 'langkah' => 'Kukus kentang, fillet ikan tenggiri, dan brokoli hingga empuk. Masak kembali sebentar dengan susu sapi cair, mentega, dan keju parut hingga mengental lembut. Saring atau cincang sesuai tekstur usia anak.',
                 'status_validasi' => true,
+                'usia_min_bulan' => 12, // R9 // TODO-AHLI-GIZI: memakai susu sapi cair, dipilih konservatif
+                'tekstur' => 'lembik', // R9
                 'ingredients' => [
                     ['kode' => 'kentang', 'gram' => 40],
                     ['kode' => 'tenggiri', 'gram' => 25],
@@ -251,6 +288,8 @@ class RecipeSeeder extends Seeder
                 'nama' => 'Bubur Udang Tahu Keju',
                 'langkah' => 'Tumis udang kupas cincang dengan mentega sampai berubah warna. Masukkan ke dalam bubur beras bersama tahu putih halus dan wortel parut. Menjelang diangkat taburkan keju cheddar parut dan aduk rata.',
                 'status_validasi' => true,
+                'usia_min_bulan' => 9, // R9 // TODO-AHLI-GIZI: udang cincang
+                'tekstur' => 'lembik', // R9
                 'ingredients' => [
                     ['kode' => 'beras', 'gram' => 20],
                     ['kode' => 'udang', 'gram' => 25],
@@ -264,6 +303,8 @@ class RecipeSeeder extends Seeder
                 'nama' => 'Tim Beras Merah Hati Sapi Brokoli',
                 'langkah' => 'Rebus hati sapi hingga matang dan tidak amis, cincang halus. Tim bersama beras merah, tomat buang biji, brokoli cincang, dan mentega hingga lunak dan menyatu lembut.',
                 'status_validasi' => true,
+                'usia_min_bulan' => 9, // R9 // TODO-AHLI-GIZI: beras merah
+                'tekstur' => 'lembik', // R9
                 'ingredients' => [
                     ['kode' => 'beras_merah', 'gram' => 20],
                     ['kode' => 'hati_sapi', 'gram' => 25],
@@ -276,6 +317,8 @@ class RecipeSeeder extends Seeder
                 'nama' => 'Bubur Daging Sapi Saus Susu Labu',
                 'langkah' => 'Masak beras dan labu kuning potong dadu hingga menjadi bubur lembut. Tumis daging sapi giling dengan mentega lalu campurkan ke bubur bersama susu cair, aduk hingga creamy dan matang sempurna.',
                 'status_validasi' => true,
+                'usia_min_bulan' => 12, // R9 // TODO-AHLI-GIZI: memakai susu sapi cair, dipilih konservatif
+                'tekstur' => 'lembik', // R9
                 'ingredients' => [
                     ['kode' => 'beras', 'gram' => 20],
                     ['kode' => 'daging_sapi', 'gram' => 25],
@@ -288,6 +331,8 @@ class RecipeSeeder extends Seeder
                 'nama' => 'Puree Alpukat Pisang Susu Keju',
                 'langkah' => 'Lumatkan daging buah alpukat mentega dan pisang matang dengan garpu. Campurkan susu cair dan parutan keju cheddar, aduk hingga lembut sebagai menu selingan padat energi.',
                 'status_validasi' => true,
+                'usia_min_bulan' => 12, // R9 // TODO-AHLI-GIZI: memakai susu sapi cair, dipilih konservatif
+                'tekstur' => 'lumat', // R9
                 'ingredients' => [
                     ['kode' => 'alpukat', 'gram' => 40],
                     ['kode' => 'pisang', 'gram' => 30],

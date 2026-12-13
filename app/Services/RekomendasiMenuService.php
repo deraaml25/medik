@@ -273,6 +273,7 @@ class RekomendasiMenuService
 
         // Ambil resep tervalidasi dengan relasi ingredients dan food
         $resepList = RecipeTemplate::with(['ingredients.food.latestPrice'])
+            ->where('usia_min_bulan', '<=', $usiaBulan) // R9: hanya resep yang sesuai usia anak
             ->where('status_validasi', true)
             ->get();
 
@@ -596,6 +597,7 @@ class RekomendasiMenuService
             $giziService = new GiziMenuService;
 
             $semuaResep = RecipeTemplate::with(['ingredients.food.latestPrice'])
+                ->where('usia_min_bulan', '<=', $usiaBulan) // R9: hanya resep yang sesuai usia anak
                 ->where('status_validasi', true)
                 ->get();
 
