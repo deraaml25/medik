@@ -463,7 +463,7 @@ class FoodSeeder extends Seeder
         ];
 
         // R2: Pemetaan 8 kelompok pangan WHO/UNICEF 2021.
-        // Bahan yang meragukan (tahu/tempe, buah/sayur kaya vitamin A vs lainnya) diisi null dengan // TODO-AHLI-GIZI.
+        // Bahan yang meragukan (tahu/tempe, buah/sayur kaya vitamin A vs lainnya) ditandai // TODO-AHLI-GIZI.
         $kelompokWhoMap = [
             'Beras' => 'pokok_umbi', // R2
             'Kentang' => 'pokok_umbi', // R2
@@ -487,8 +487,19 @@ class FoodSeeder extends Seeder
             'Susu sapi cair' => 'susu_olahan', // R2
             'Keju cheddar' => 'susu_olahan', // R2
             'Kacang merah' => 'kacang_biji', // R2
-            // TODO-AHLI-GIZI: verifikasi kelompok_who untuk Tahu, Tempe (kacang_biji?), serta buah/sayur (vit_a vs lain):
-            // Tahu, Tempe, Wortel, Bayam, Labu kuning, Pisang, Alpukat, Daun kangkung, Sawi hijau, Tomat, Jeruk manis, Pepaya, Brokoli
+            'Tahu' => 'kacang_biji', // R2 // TODO-AHLI-GIZI
+            'Tempe' => 'kacang_biji', // R2 // TODO-AHLI-GIZI
+            'Wortel' => 'buah_sayur_vit_a', // R2 // TODO-AHLI-GIZI
+            'Bayam' => 'buah_sayur_vit_a', // R2 // TODO-AHLI-GIZI
+            'Labu kuning' => 'buah_sayur_vit_a', // R2 // TODO-AHLI-GIZI
+            'Pepaya' => 'buah_sayur_vit_a', // R2 // TODO-AHLI-GIZI
+            'Daun kangkung' => 'buah_sayur_vit_a', // R2 // TODO-AHLI-GIZI
+            'Sawi hijau' => 'buah_sayur_vit_a', // R2 // TODO-AHLI-GIZI
+            'Brokoli' => 'buah_sayur_vit_a', // R2 // TODO-AHLI-GIZI
+            'Pisang' => 'buah_sayur_lain', // R2 // TODO-AHLI-GIZI
+            'Alpukat' => 'buah_sayur_lain', // R2 // TODO-AHLI-GIZI
+            'Tomat' => 'buah_sayur_lain', // R2 // TODO-AHLI-GIZI
+            'Jeruk manis' => 'buah_sayur_lain', // R2 // TODO-AHLI-GIZI
         ];
 
         // R2: Lemak/minyak bukan termasuk 8 kelompok pangan

@@ -3,9 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\Child;
+use App\Models\Food;
 use App\Models\User;
 use App\Support\Gizi;
 use Carbon\Carbon;
+use Database\Seeders\FoodSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
@@ -62,8 +64,24 @@ class FondasiGiziTest extends TestCase
 
     public function test_periksa_data_command_detects_ingredients_without_kelompok_who(): void
     {
+        Food::create(['kode' => 'uji_tanpa_kelompok', 'nama' => 'Bahan Uji', 'kelompok_pangan' => 'Lainnya', 'energi' => 0, 'protein' => 0, 'zat_besi' => 0, 'seng' => 0]);
+
         $this->artisan('gizi:periksa-data')
-            ->expectsOutputToContain('Bahan tanpa kelompok_who (perlu verifikasi):')
+            ->expectsOutputToContain('Bahan Uji')
             ->assertExitCode(1);
+    }
+
+    public function test_seeder_mengisi_kelompok_who_semua_bahan(): void
+    {
+        $this->seed(FoodSeeder::class);
+
+        $this->assertSame(0, Food::whereNull('kelompok_who')->where('bukan_kelompok', false)->count());
+        $this->assertSame('kacang_biji', Food::where('nama', 'Tempe')->value('kelompok_who'));
+        $this->assertSame('buah_sayur_vit_a', Food::where('nama', 'Pepaya')->value('kelompok_who'));
+        $this->assertSame('buah_sayur_lain', Food::where('nama', 'Jeruk manis')->value('kelompok_who'));
+
+        $this->artisan('gizi:periksa-data')
+            ->expectsOutputToContain('Bahan tanpa kelompok_who (perlu verifikasi): 0')
+            ->assertExitCode(0);
     }
 }
