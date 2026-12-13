@@ -144,4 +144,53 @@ class ReminderTest extends TestCase
         $this->actingAs($userA)->post(route('reminders.selesai', $remB->id))->assertForbidden();
         $this->actingAs($userA)->post(route('reminders.tunda', $remB->id))->assertForbidden();
     }
+
+    public function test_tunda_bergeser_ke_tanggal_kosong_bila_bentrok_unique(): void
+    {
+        $user = User::factory()->create(['role' => 'ortu']);
+        $child = Child::create([
+            'user_id' => $user->id,
+            'nama_panggilan' => 'AnakTunda',
+            'tanggal_lahir' => Carbon::today()->subMonths(10)->toDateString(),
+            'jenis_kelamin' => 'L',
+        ]);
+        $hariIni = Carbon::today();
+        $buat = fn (Carbon $tgl, string $catatan) => Reminder::create([
+            'child_id' => $child->id,
+            'jenis' => 'imunisasi_manual',
+            'jatuh_tempo' => $tgl->toDateString(),
+            'catatan' => $catatan,
+        ]);
+
+        $asal = $buat($hariIni->copy(), 'asal');
+        $buat($hariIni->copy()->addDays(7), 'bentrok 7');
+        $buat($hariIni->copy()->addDays(8), 'bentrok 8');
+
+        $this->actingAs($user)->post(route('reminders.tunda', $asal->id))
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertSame($hariIni->copy()->addDays(9)->toDateString(), $asal->fresh()->jatuh_tempo->toDateString());
+        $this->assertSame(3, Reminder::where('child_id', $child->id)->count());
+    }
+
+    public function test_tunda_tanpa_bentrok_tetap_tujuh_hari(): void
+    {
+        $user = User::factory()->create(['role' => 'ortu']);
+        $child = Child::create([
+            'user_id' => $user->id,
+            'nama_panggilan' => 'AnakTunda',
+            'tanggal_lahir' => Carbon::today()->subMonths(10)->toDateString(),
+            'jenis_kelamin' => 'L',
+        ]);
+        $rem = Reminder::create([
+            'child_id' => $child->id,
+            'jenis' => 'timbang',
+            'jatuh_tempo' => Carbon::today()->toDateString(),
+        ]);
+
+        $this->actingAs($user)->post(route('reminders.tunda', $rem->id))->assertRedirect();
+
+        $this->assertSame(Carbon::today()->addDays(7)->toDateString(), $rem->fresh()->jatuh_tempo->toDateString());
+    }
 }

@@ -46,8 +46,19 @@ class ReminderController extends Controller
     public function tunda(Reminder $reminder): RedirectResponse
     {
         Gate::authorize('update', $reminder->child);
-        $reminder->update(['jatuh_tempo' => $reminder->jatuh_tempo->copy()->addDays(7)]);
+        $tanggal = $reminder->jatuh_tempo->copy()->addDays(7);
 
-        return back()->with('success', 'Pengingat ditunda 7 hari.');
+        // Hindari pelanggaran unique (child_id, jenis, jatuh_tempo): geser ke tanggal kosong berikutnya.
+        while (Reminder::where('child_id', $reminder->child_id)
+            ->where('jenis', $reminder->jenis)
+            ->whereDate('jatuh_tempo', $tanggal)
+            ->whereKeyNot($reminder->id)
+            ->exists()) {
+            $tanggal->addDay();
+        }
+
+        $reminder->update(['jatuh_tempo' => $tanggal]);
+
+        return back()->with('success', 'Pengingat ditunda ke '.$tanggal->translatedFormat('j F Y').'.');
     }
 }
