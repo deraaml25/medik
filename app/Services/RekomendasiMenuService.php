@@ -11,6 +11,13 @@ use Illuminate\Support\Facades\Cache;
 
 class RekomendasiMenuService
 {
+    /**
+     * Versi aturan penyusunan menu, disimpan di tabel recommendations.
+     * Naikkan setiap kali aturan seleksi menu berubah.
+     * 2.0: syarat energi 80-130% & MDD >= 5 (tugas 10), saring usia_min_bulan resep (tugas 12).
+     */
+    public const VERSI_ATURAN = '2.0';
+
     /** Harga cadangan (Rp/100 g) bila bahan belum punya harga sama sekali. */
     private const HARGA_CADANGAN_PER_100G = 2000.0;
 
