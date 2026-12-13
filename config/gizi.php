@@ -84,6 +84,9 @@ return [
         'energi_persen_max' => 130, // HEURISTIK // TODO-AHLI-GIZI
     ],
 
+    // R2: Minimum Dietary Diversity (MDD) WHO/UNICEF 2021: >= 5 dari 8 kelompok pangan
+    'mdd_min_kelompok' => 5,
+
     // Aturan klasifikasi status gizi (dapat disesuaikan setelah review ahli gizi)
     'status' => [
         'obesitas_merah' => true, // TODO-AHLI-GIZI: apakah BB/TB > +3 masuk level merah

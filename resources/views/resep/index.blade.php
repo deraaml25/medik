@@ -126,6 +126,16 @@
                         </p>
                     </div>
                 @endif
+
+                @if(!($dataResep['syarat_gizi_terpenuhi'] ?? true))
+                    <div class="warn" role="alert" style="margin:.8rem 0;">
+                        <b>Perhatian: menu ini belum memenuhi syarat kecukupan gizi harian.</b><br>
+                        Tidak ada kombinasi resep yang sekaligus mencapai energi {{ config('gizi.heuristik.energi_persen_min') }}–{{ config('gizi.heuristik.energi_persen_max') }}% target MP-ASI
+                        dan minimal {{ config('gizi.mdd_min_kelompok') }} kelompok pangan WHO.
+                        Menu ini sekarang: energi {{ $dataResep['gizi']['persen_target_energi'] ?? '-' }}% target, {{ $dataResep['gizi']['skor_keragaman'] ?? 0 }}/8 kelompok.
+                        Pertimbangkan menambah selingan (buah, telur, kacang-kacangan) atau konsultasi ke Posyandu/Puskesmas.
+                    </div>
+                @endif
             </div>
 
             @if(session('reaksi_alert'))
@@ -590,6 +600,11 @@
                                             <span>Perkiraan {{ number_format($hari['gizi']['energi'] ?? 0, 0, ',', '.') }} kkal</span>
                                             <span>Rp {{ number_format($hari['total_biaya'], 0, ',', '.') }}</span>
                                         </div>
+                                        @if(!($hari['syarat_gizi_terpenuhi'] ?? true))
+                                            <div style="color:var(--y);font-size:.82rem;font-weight:700;margin-bottom:.5rem;">
+                                                Belum memenuhi syarat energi dan {{ config('gizi.mdd_min_kelompok') }} kelompok pangan
+                                            </div>
+                                        @endif
                                         @if($hari['melebihi_anggaran'])
                                             <div style="color:var(--r);font-size:.82rem;font-weight:700;margin-bottom:.5rem;">
                                                 Melebihi anggaran harian

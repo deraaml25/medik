@@ -396,6 +396,12 @@ class RekomendasiMenuService
             if (empty($kombinasiValid)) {
                 $menuHarian = $menuMinimum;
             } else {
+                // Syarat gizi: pakai hanya kombinasi yang lolos; bila tidak ada, perilaku lama + peringatan di view.
+                $kombinasiLolos = array_values(array_filter($kombinasiValid, fn ($k) => $this->memenuhiSyaratGizi($k['gizi_hari'])));
+                if (! empty($kombinasiLolos)) {
+                    $kombinasiValid = $kombinasiLolos;
+                }
+
                 $kombinasiValid = $this->peringkatKombinasi($kombinasiValid, $this->resepSeringDitolakIds($child));
 
                 // Pilih variasi yang berbeda signifikan untuk tombol "Variasi Menu Lain"
@@ -436,6 +442,7 @@ class RekomendasiMenuService
 
         $totalBiaya = array_sum(array_column($menuHarian, 'biaya'));
         $belanjaWarung = $this->susunBelanjaWarung($menuHarian);
+        $giziHarian = (new GiziMenuService)->hitungHari($menuHarian, $child, $usiaBulan);
 
         return [
             'bisa_mpasi' => true,
@@ -452,7 +459,8 @@ class RekomendasiMenuService
             'minimal_hewani' => $minimalHewani,
             'alergi' => $alergi,
             'belanja_warung' => $belanjaWarung,
-            'gizi' => (new GiziMenuService)->hitungHari($menuHarian, $child, $usiaBulan),
+            'gizi' => $giziHarian,
+            'syarat_gizi_terpenuhi' => $this->memenuhiSyaratGizi($giziHarian),
         ];
     }
 
@@ -478,6 +486,22 @@ class RekomendasiMenuService
             ->pluck('recipe_id')
             ->map(fn ($id) => (int) $id)
             ->all();
+    }
+
+    /**
+     * Syarat gizi menu harian: energi dalam rentang target MP-ASI (R6, config gizi.heuristik)
+     * dan skor keragaman >= MDD WHO (R2).
+     *
+     * @param  array<string, mixed>  $giziHari  hasil GiziMenuService::hitungHari
+     */
+    public function memenuhiSyaratGizi(array $giziHari): bool
+    {
+        $persen = $giziHari['persen_target_energi'] ?? null;
+
+        return $persen !== null
+            && $persen >= (float) config('gizi.heuristik.energi_persen_min', 80) // HEURISTIK
+            && $persen <= (float) config('gizi.heuristik.energi_persen_max', 130) // HEURISTIK
+            && (int) ($giziHari['skor_keragaman'] ?? 0) >= (int) config('gizi.mdd_min_kelompok', 5); // R2
     }
 
     /**
@@ -712,6 +736,13 @@ class RekomendasiMenuService
                     continue;
                 }
 
+                $kandidatLolos = array_values(array_filter($kandidatHari, fn ($k) => $this->memenuhiSyaratGizi($k['gizi_hari'])));
+                if (! empty($kandidatLolos)) {
+                    $kandidatHari = $kandidatLolos;
+                } else {
+                    $peringatan[] = "Hari ke-{$h}: belum ada kombinasi yang memenuhi syarat energi dan 5 kelompok pangan.";
+                }
+
                 // Utamakan yang tidak mengulang kombinasi kelompok persis sama
                 usort($kandidatHari, fn ($a, $b) => $a['ulang_kelompok'] <=> $b['ulang_kelompok']);
                 $kandidatHari = $this->peringkatKombinasi($kandidatHari);
@@ -732,6 +763,7 @@ class RekomendasiMenuService
                     'total_biaya' => $terpilih['total'],
                     'melebihi_anggaran' => $terpilih['total'] > $nominalAnggaran,
                     'gizi' => $terpilih['gizi_hari'],
+                    'syarat_gizi_terpenuhi' => $this->memenuhiSyaratGizi($terpilih['gizi_hari']),
                 ];
             }
 
