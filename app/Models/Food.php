@@ -25,6 +25,7 @@ class Food extends Model
         'protein',
         'zat_besi',
         'seng',
+        'vitamin_a',
         'sumber_data',
     ];
 
@@ -36,6 +37,7 @@ class Food extends Model
             'protein' => 'float',
             'zat_besi' => 'float',
             'seng' => 'float',
+            'vitamin_a' => 'float',
         ];
     }
 

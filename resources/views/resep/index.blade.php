@@ -374,6 +374,13 @@
                                             <small style="color:var(--mu);display:block;">Perkiraan {{ $gizi['persen_akg']['seng'] }}% AKG</small>
                                         @endif
                                     </div>
+                                    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:.5rem .65rem;">
+                                        <small style="color:var(--mu);display:block;">Vitamin A</small>
+                                        <strong>{{ number_format($gizi['vitamin_a'] ?? 0, 0, ',', '.') }} mcg RE</strong>
+                                        @if(!empty($gizi['persen_akg']['vitamin_a']))
+                                            <small style="color:var(--mu);display:block;">Perkiraan {{ $gizi['persen_akg']['vitamin_a'] }}% AKG</small>
+                                        @endif
+                                    </div>
                                 </div>
 
                                 @if($gizi['target_energi_mpasi'] !== null)

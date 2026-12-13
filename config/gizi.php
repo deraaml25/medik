@@ -27,6 +27,7 @@ return [
             'protein_g' => 15,
             'zat_besi_mg' => 11,
             'seng_mg' => 3,
+            'vitamin_a_mcg' => 400, // R1 // TODO-AHLI-GIZI: verifikasi ke PDF AKG 2019
             'natrium_mg' => 370,
         ],
         '1_3_tahun' => [
@@ -34,6 +35,7 @@ return [
             'protein_g' => 20,
             'zat_besi_mg' => 7,
             'seng_mg' => 3,
+            'vitamin_a_mcg' => 400, // R1 // TODO-AHLI-GIZI: verifikasi ke PDF AKG 2019
             'natrium_mg' => 800,
         ],
     ],

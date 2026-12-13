@@ -38,6 +38,7 @@ class GiziMenuTest extends TestCase
             'protein' => 7.0,
             'zat_besi' => 1.0,
             'seng' => 1.2,
+            'vitamin_a' => 600.0,
         ]);
 
         $resep = RecipeTemplate::create([
@@ -63,6 +64,7 @@ class GiziMenuTest extends TestCase
         $this->assertSame(5.3, $hasil['protein']);
         $this->assertSame(0.8, $hasil['zat_besi']);
         $this->assertSame(0.9, $hasil['seng']);
+        $this->assertSame(450.0, $hasil['vitamin_a']);
         $this->assertSame(['pokok_umbi'], $hasil['kelompok_who']);
     }
 
@@ -176,10 +178,23 @@ class GiziMenuTest extends TestCase
         $response = $this->actingAs($user)->get('/resep');
         $response->assertOk();
         $response->assertSee('Ringkasan Gizi Hari Ini');
+        $response->assertSee('Vitamin A');
+        $response->assertSee('mcg RE');
         $response->assertDontSee('defisiensi');
         $response->assertDontSee('kekurangan gizi');
 
         $giziLuarRentang = (new GiziMenuService)->hitungHari([], $child, 24.0);
         $this->assertNull($giziLuarRentang['target_energi_mpasi']);
+    }
+
+    public function test_hitung_hari_menjumlah_vitamin_a_dan_persen_akg(): void
+    {
+        $child = new Child(['nama_panggilan' => 'Uji', 'jenis_kelamin' => 'L', 'masih_asi' => true]);
+        $menu = fn (float $vitA) => ['gizi' => ['energi' => 100, 'protein' => 3, 'zat_besi' => 1, 'seng' => 0.5, 'vitamin_a' => $vitA, 'kelompok_who' => [], 'bahan_diabaikan' => []]];
+
+        $hasil = (new GiziMenuService)->hitungHari([$menu(50), $menu(100), $menu(50)], $child, 10.0);
+
+        $this->assertSame(200.0, $hasil['vitamin_a']);
+        $this->assertSame(50.0, $hasil['persen_akg']['vitamin_a']); // 200 / 400 mcg RE (R1)
     }
 }

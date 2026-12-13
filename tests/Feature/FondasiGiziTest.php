@@ -79,6 +79,8 @@ class FondasiGiziTest extends TestCase
         $this->assertSame('kacang_biji', Food::where('nama', 'Tempe')->value('kelompok_who'));
         $this->assertSame('buah_sayur_vit_a', Food::where('nama', 'Pepaya')->value('kelompok_who'));
         $this->assertSame('buah_sayur_lain', Food::where('nama', 'Jeruk manis')->value('kelompok_who'));
+        $this->assertEquals(630.0, Food::where('kode', 'wortel')->value('vitamin_a'));
+        $this->assertEquals(0.0, Food::where('kode', 'beras')->value('vitamin_a'));
 
         $this->artisan('gizi:periksa-data')
             ->expectsOutputToContain('Bahan tanpa kelompok_who (perlu verifikasi): 0')
