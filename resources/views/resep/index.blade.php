@@ -348,6 +348,13 @@
                                 </div>
                                 <h3 class="book-title">Ringkasan Gizi Hari Ini</h3>
 
+                                @if(!empty($gizi['persen_akg']))
+                                    <p style="font-size:.8rem;color:var(--mu);margin:.25rem 0 0;">
+                                        Persen AKG di bawah adalah <strong>kontribusi MP-ASI terhadap AKG (ASI ikut menyumbang)</strong>.
+                                        AKG adalah kebutuhan total sehari; sisanya dipenuhi dari ASI atau susu, jadi angka di bawah 100% belum tentu berarti kurang.
+                                    </p>
+                                @endif
+
                                 <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem;margin:.65rem 0;">
                                     <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:.5rem .65rem;">
                                         <small style="color:var(--mu);display:block;">Energi</small>
@@ -357,28 +364,28 @@
                                         <small style="color:var(--mu);display:block;">Protein</small>
                                         <strong>{{ number_format($gizi['protein'], 1, ',', '.') }} g</strong>
                                         @if(!empty($gizi['persen_akg']))
-                                            <small style="color:var(--mu);display:block;">Perkiraan {{ $gizi['persen_akg']['protein'] }}% AKG</small>
+                                            <small style="color:var(--mu);display:block;">MP-ASI: {{ $gizi['persen_akg']['protein'] }}% AKG</small>
                                         @endif
                                     </div>
                                     <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:.5rem .65rem;">
                                         <small style="color:var(--mu);display:block;">Zat Besi</small>
                                         <strong>{{ number_format($gizi['zat_besi'], 1, ',', '.') }} mg</strong>
                                         @if(!empty($gizi['persen_akg']))
-                                            <small style="color:var(--mu);display:block;">Perkiraan {{ $gizi['persen_akg']['zat_besi'] }}% AKG</small>
+                                            <small style="color:var(--mu);display:block;">MP-ASI: {{ $gizi['persen_akg']['zat_besi'] }}% AKG</small>
                                         @endif
                                     </div>
                                     <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:.5rem .65rem;">
                                         <small style="color:var(--mu);display:block;">Seng</small>
                                         <strong>{{ number_format($gizi['seng'], 1, ',', '.') }} mg</strong>
                                         @if(!empty($gizi['persen_akg']))
-                                            <small style="color:var(--mu);display:block;">Perkiraan {{ $gizi['persen_akg']['seng'] }}% AKG</small>
+                                            <small style="color:var(--mu);display:block;">MP-ASI: {{ $gizi['persen_akg']['seng'] }}% AKG</small>
                                         @endif
                                     </div>
                                     <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:.5rem .65rem;">
                                         <small style="color:var(--mu);display:block;">Vitamin A</small>
                                         <strong>{{ number_format($gizi['vitamin_a'] ?? 0, 0, ',', '.') }} mcg RE</strong>
                                         @if(!empty($gizi['persen_akg']['vitamin_a']))
-                                            <small style="color:var(--mu);display:block;">Perkiraan {{ $gizi['persen_akg']['vitamin_a'] }}% AKG</small>
+                                            <small style="color:var(--mu);display:block;">MP-ASI: {{ $gizi['persen_akg']['vitamin_a'] }}% AKG</small>
                                         @endif
                                     </div>
                                 </div>

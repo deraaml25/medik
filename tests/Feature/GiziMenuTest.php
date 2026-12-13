@@ -180,6 +180,8 @@ class GiziMenuTest extends TestCase
         $response->assertSee('Ringkasan Gizi Hari Ini');
         $response->assertSee('Vitamin A');
         $response->assertSee('mcg RE');
+        $response->assertSee('kontribusi MP-ASI terhadap AKG (ASI ikut menyumbang)');
+        $response->assertSee('MP-ASI: ');
         $response->assertDontSee('defisiensi');
         $response->assertDontSee('kekurangan gizi');
 
