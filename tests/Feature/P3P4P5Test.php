@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AuditLog;
 use App\Models\Child;
 use App\Models\Food;
 use App\Models\FoodLog;
@@ -101,6 +102,94 @@ class P3P4P5Test extends TestCase
         }
     }
 
+    public function test_rencana_mingguan_memakai_harga_terbaru_setelah_admin_update(): void
+    {
+        Cache::flush();
+        $user = User::factory()->create(['role' => 'ortu']);
+        $child = $this->makeChildWithStatus($user, 10);
+        $service = new RekomendasiMenuService;
+
+        $plan = $service->susunRencanaMingguan($child, 10, 'hijau', 50000);
+        $bahan = $plan['hari'][0]['menu'][0]['bahan'][0];
+        $hargaBaru = (int) max(1, floor($bahan['harga_100g'] / 2));
+
+        // Pastikan versi cache (max updated_at harga) pasti berubah.
+        $this->travel(1)->minutes();
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin)
+            ->post(route('admin.harga.update'), ['harga' => [$bahan['food_id'] => $hargaBaru]])
+            ->assertRedirect();
+
+        $planBaru = $service->susunRencanaMingguan($child, 10, 'hijau', 50000);
+        $hargaTerpakai = collect($planBaru['hari'])
+            ->flatMap(fn ($h) => $h['menu'])
+            ->flatMap(fn ($m) => $m['bahan'])
+            ->where('food_id', $bahan['food_id'])
+            ->pluck('harga_100g')
+            ->unique()
+            ->values()
+            ->all();
+
+        $this->assertNotEmpty($hargaTerpakai);
+        $this->assertEquals([$hargaBaru], $hargaTerpakai);
+    }
+
+    public function test_rencana_mingguan_memakai_harga_cadangan_sama_dengan_menu_harian(): void
+    {
+        Cache::flush();
+        $user = User::factory()->create(['role' => 'ortu']);
+        $child = $this->makeChildWithStatus($user, 10);
+        $food = Food::create(['kode' => 'uji_tanpa_harga', 'nama' => 'Bahan Tanpa Harga', 'kelompok_pangan' => 'Lainnya', 'energi' => 0, 'protein' => 0, 'zat_besi' => 0, 'seng' => 0]);
+        RecipeTemplate::query()->update(['status_validasi' => false]);
+        for ($i = 1; $i <= 3; $i++) {
+            $r = RecipeTemplate::create(['nama' => "Resep Tanpa Harga {$i}", 'kategori' => 'utama', 'tekstur' => 'lumat', 'langkah' => 'Masak.', 'status_validasi' => true]);
+            RecipeIngredient::create(['recipe_id' => $r->id, 'food_id' => $food->id, 'gram_dasar_6_8_bulan' => 50]);
+        }
+
+        $plan = (new RekomendasiMenuService)->susunRencanaMingguan($child, 10, 'hijau', 50000);
+
+        $this->assertEquals(2000.0, $plan['hari'][0]['menu'][0]['bahan'][0]['harga_100g']);
+    }
+
+    public function test_rencana_mingguan_saring_alergen_tanpa_peka_huruf_besar(): void
+    {
+        Cache::flush();
+        $user = User::factory()->create(['role' => 'ortu']);
+        $child = $this->makeChildWithStatus($user, 10, 'hijau', ['Udang']);
+        $udang = Food::where('alergen', 'udang')->firstOrFail();
+        $beras = Food::where('kode', 'beras')->firstOrFail();
+
+        RecipeTemplate::query()->update(['status_validasi' => false]);
+        foreach ([$udang, $udang, $udang, $beras, $beras, $beras] as $i => $food) {
+            $r = RecipeTemplate::create(['nama' => "Resep Alergen {$i}", 'kategori' => 'utama', 'tekstur' => 'lumat', 'langkah' => 'Masak.', 'status_validasi' => true]);
+            RecipeIngredient::create(['recipe_id' => $r->id, 'food_id' => $food->id, 'gram_dasar_6_8_bulan' => 30]);
+        }
+
+        $plan = (new RekomendasiMenuService)->susunRencanaMingguan($child, 10, 'hijau', 50000);
+
+        $foodIds = collect($plan['hari'])
+            ->flatMap(fn ($h) => $h['menu'])
+            ->flatMap(fn ($m) => $m['bahan'])
+            ->pluck('food_id');
+        $this->assertNotEmpty($foodIds);
+        $this->assertNotContains($udang->id, $foodIds->all());
+    }
+
+    public function test_rencana_mingguan_tidak_memuat_field_yang_tidak_ada_di_tabel(): void
+    {
+        Cache::flush();
+        $user = User::factory()->create(['role' => 'ortu']);
+        $child = $this->makeChildWithStatus($user, 10);
+
+        $plan = (new RekomendasiMenuService)->susunRencanaMingguan($child, 10, 'hijau', 50000);
+        $bahan = $plan['hari'][0]['menu'][0]['bahan'][0];
+
+        foreach (['urt', 'satuan_eceran', 'gram_per_eceran', 'harga_per_eceran', 'stok_dapur'] as $kunci) {
+            $this->assertArrayNotHasKey($kunci, $bahan);
+        }
+        $this->assertArrayHasKey('harga_100g', $bahan);
+    }
+
     public function test_p3_200_dummy_recipes_complete_under_one_second(): void
     {
         Cache::flush();
@@ -120,7 +209,6 @@ class P3P4P5Test extends TestCase
                 'recipe_id' => $r->id,
                 'food_id' => $food->id,
                 'gram_dasar_6_8_bulan' => 30,
-                'urt' => '3 sdm',
             ]);
         }
 
@@ -158,9 +246,9 @@ class P3P4P5Test extends TestCase
             ->assertRedirect();
 
         $this->assertTrue($unvalidated->fresh()->status_validasi);
-        $this->assertDatabaseHas('audit_logs', [
-            'objek' => 'panduan_mpasi:'.$unvalidated->id,
-        ]);
+        $log = AuditLog::where('objek', 'panduan_mpasi:'.$unvalidated->id)->firstOrFail();
+        $this->assertStringStartsWith('Memvalidasi panduan: Kartu Belum Validasi Rahasia', $log->detail);
+        $this->assertNotNull($log->waktu);
 
         // Madu tersaring untuk anak < 12 bulan
         $madu = Food::create([
@@ -184,7 +272,6 @@ class P3P4P5Test extends TestCase
             'recipe_id' => $resepMadu->id,
             'food_id' => $madu->id,
             'gram_dasar_6_8_bulan' => 10,
-            'urt' => '1 sdt',
         ]);
 
         $child10 = $this->makeChildWithStatus($user, 10);

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\PanduanMpasi;
+use App\Models\Recommendation;
 use App\Models\User;
 
 class MenuHalamanService
@@ -59,6 +60,12 @@ class MenuHalamanService
         $rencanaMingguan = ($dataResep['bisa_mpasi'] ?? false) && $level !== 'merah'
             ? $this->menuService->susunRencanaMingguan($child, $usiaBulan, $level, $anggaranKustom, $rotasi)
             : ['tersedia' => false, 'hari' => [], 'peringatan' => []];
+
+        // Simpan hanya menu yang benar-benar ditampilkan (view menyembunyikan menu bila anggaran kurang/terlampaui).
+        if (($dataResep['bisa_mpasi'] ?? false) && ! empty($dataResep['menu'])
+            && ! $dataResep['anggaran_terlalu_kecil'] && $dataResep['masuk_anggaran']) {
+            Recommendation::simpanTampilan($child, today()->toDateString(), $dataResep, RekomendasiMenuService::VERSI_ATURAN);
+        }
 
         $panduanSemua = PanduanMpasi::query()
             ->where('status_validasi', true)

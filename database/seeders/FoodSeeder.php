@@ -463,7 +463,7 @@ class FoodSeeder extends Seeder
         ];
 
         // R2: Pemetaan 8 kelompok pangan WHO/UNICEF 2021.
-        // Bahan yang meragukan (tahu/tempe, buah/sayur kaya vitamin A vs lainnya) diisi null dengan // TODO-AHLI-GIZI.
+        // Bahan yang meragukan (tahu/tempe, buah/sayur kaya vitamin A vs lainnya) ditandai // TODO-AHLI-GIZI.
         $kelompokWhoMap = [
             'Beras' => 'pokok_umbi', // R2
             'Kentang' => 'pokok_umbi', // R2
@@ -487,8 +487,19 @@ class FoodSeeder extends Seeder
             'Susu sapi cair' => 'susu_olahan', // R2
             'Keju cheddar' => 'susu_olahan', // R2
             'Kacang merah' => 'kacang_biji', // R2
-            // TODO-AHLI-GIZI: verifikasi kelompok_who untuk Tahu, Tempe (kacang_biji?), serta buah/sayur (vit_a vs lain):
-            // Tahu, Tempe, Wortel, Bayam, Labu kuning, Pisang, Alpukat, Daun kangkung, Sawi hijau, Tomat, Jeruk manis, Pepaya, Brokoli
+            'Tahu' => 'kacang_biji', // R2 // TODO-AHLI-GIZI
+            'Tempe' => 'kacang_biji', // R2 // TODO-AHLI-GIZI
+            'Wortel' => 'buah_sayur_vit_a', // R2 // TODO-AHLI-GIZI
+            'Bayam' => 'buah_sayur_vit_a', // R2 // TODO-AHLI-GIZI
+            'Labu kuning' => 'buah_sayur_vit_a', // R2 // TODO-AHLI-GIZI
+            'Pepaya' => 'buah_sayur_vit_a', // R2 // TODO-AHLI-GIZI
+            'Daun kangkung' => 'buah_sayur_vit_a', // R2 // TODO-AHLI-GIZI
+            'Sawi hijau' => 'buah_sayur_vit_a', // R2 // TODO-AHLI-GIZI
+            'Brokoli' => 'buah_sayur_vit_a', // R2 // TODO-AHLI-GIZI
+            'Pisang' => 'buah_sayur_lain', // R2 // TODO-AHLI-GIZI
+            'Alpukat' => 'buah_sayur_lain', // R2 // TODO-AHLI-GIZI
+            'Tomat' => 'buah_sayur_lain', // R2 // TODO-AHLI-GIZI
+            'Jeruk manis' => 'buah_sayur_lain', // R2 // TODO-AHLI-GIZI
         ];
 
         // R2: Lemak/minyak bukan termasuk 8 kelompok pangan
@@ -497,11 +508,55 @@ class FoodSeeder extends Seeder
             'Mentega', // R2
         ];
 
+        // Vitamin A, mcg RE per 100 g bagian dapat dimakan (RE = retinol + beta-karoten/6).
+        // TODO-AHLI-GIZI: SEMUA nilai di bawah adalah perkiraan, belum dicocokkan baris per baris
+        // dengan TKPI 2017 (mentah vs matang, varietas). Wajib verifikasi sebelum dipakai klinis.
+        $vitaminAMap = [
+            'Beras' => 0, // TODO-AHLI-GIZI
+            'Ikan lele' => 30, // TODO-AHLI-GIZI
+            'Hati ayam' => 3000, // TODO-AHLI-GIZI: sumber retinol sangat tinggi
+            'Daging ayam' => 50, // TODO-AHLI-GIZI
+            'Telur ayam' => 140, // TODO-AHLI-GIZI
+            'Tahu' => 0, // TODO-AHLI-GIZI
+            'Tempe' => 0, // TODO-AHLI-GIZI
+            'Wortel' => 630, // TODO-AHLI-GIZI
+            'Bayam' => 450, // TODO-AHLI-GIZI
+            'Labu kuning' => 260, // TODO-AHLI-GIZI
+            'Kentang' => 0, // TODO-AHLI-GIZI
+            'Ubi' => 5, // TODO-AHLI-GIZI: nilai ubi jalar putih; ubi jalar oranye/merah jauh lebih tinggi
+            'Pisang' => 8, // TODO-AHLI-GIZI
+            'Alpukat' => 30, // TODO-AHLI-GIZI
+            'Minyak/santan' => 0, // TODO-AHLI-GIZI
+            'Singkong putih' => 0, // TODO-AHLI-GIZI
+            'Ikan kembung' => 30, // TODO-AHLI-GIZI
+            'Ikan mujair' => 30, // TODO-AHLI-GIZI
+            'Telur puyuh' => 150, // TODO-AHLI-GIZI
+            'Jagung pipil' => 60, // TODO-AHLI-GIZI: jagung kuning
+            'Tepung jagung' => 0, // TODO-AHLI-GIZI
+            'Daun kangkung' => 400, // TODO-AHLI-GIZI
+            'Sawi hijau' => 250, // TODO-AHLI-GIZI
+            'Tomat' => 50, // TODO-AHLI-GIZI
+            'Jeruk manis' => 20, // TODO-AHLI-GIZI
+            'Pepaya' => 135, // TODO-AHLI-GIZI
+            'Kacang merah' => 0, // TODO-AHLI-GIZI
+            'Soun' => 0, // TODO-AHLI-GIZI
+            'Daging sapi giling' => 10, // TODO-AHLI-GIZI
+            'Hati sapi' => 5000, // TODO-AHLI-GIZI: sumber retinol sangat tinggi
+            'Udang segar' => 50, // TODO-AHLI-GIZI
+            'Ikan tenggiri' => 30, // TODO-AHLI-GIZI
+            'Brokoli' => 60, // TODO-AHLI-GIZI
+            'Mentega' => 680, // TODO-AHLI-GIZI
+            'Susu sapi cair' => 40, // TODO-AHLI-GIZI
+            'Keju cheddar' => 260, // TODO-AHLI-GIZI
+            'Beras merah' => 0, // TODO-AHLI-GIZI
+        ];
+
         foreach ($foods as $item) {
             $harga = $item['harga'];
             unset($item['harga']);
 
             $item['kelompok_who'] = $kelompokWhoMap[$item['nama']] ?? null;
+            $item['vitamin_a'] = $vitaminAMap[$item['nama']] ?? 0;
             $item['bukan_kelompok'] = in_array($item['nama'], $bukanKelompokList, true);
             $item['mengandung_telur'] = in_array($item['nama'], ['Telur ayam', 'Telur puyuh'], true); // R8
             $item['mengandung_madu'] = false; // R10

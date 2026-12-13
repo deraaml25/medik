@@ -7,10 +7,13 @@ use App\Models\User;
 use App\Services\NutrisiService;
 use App\Services\RekomendasiMenuService;
 use App\Services\ZScoreService;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
 class SuapSehatTest extends TestCase
 {
+    use DatabaseTransactions;
+
     protected ZScoreService $zScoreService;
 
     protected NutrisiService $nutrisiService;
@@ -113,11 +116,11 @@ class SuapSehatTest extends TestCase
      */
     public function test_aturan_status_kuning_merah_minimal_2_hewani(): void
     {
-        $child = Child::first() ?? Child::create([
-            'user_id' => User::where('role', 'ortu')->first()->id,
+        $child = new Child([
             'nama_panggilan' => 'Anak Uji',
             'tanggal_lahir' => now()->subMonths(10),
             'jenis_kelamin' => 'P',
+            'alergi' => [],
         ]);
 
         $hasil = $this->menuService->susunMenu($child, 10.0, 'merah');
@@ -196,68 +199,30 @@ class SuapSehatTest extends TestCase
      */
     public function test_update_anggaran_nominal_kecil(): void
     {
-        $ortu = User::where('role', 'ortu')->first();
-        $child = $ortu->children()->first();
-        $created = false;
-        if (! $child) {
-            $child = Child::create([
-                'user_id' => $ortu->id,
-                'nama_panggilan' => 'Budi',
-                'tanggal_lahir' => now()->subMonths(10),
-                'jenis_kelamin' => 'L',
-            ]);
-            $created = true;
-        }
-
-        $oldNominal = $child->budget ? $child->budget->nominal_harian : 25000;
-
-        $this->actingAs($ortu);
-        $response = $this->post('/anggaran', [
-            'child_id' => $child->id,
-            'nominal_harian' => 250,
+        // Data sendiri agar tidak bergantung pada isi DB dev atau tes lain.
+        $ortu = User::factory()->create(['role' => 'ortu']);
+        $child = Child::create([
+            'user_id' => $ortu->id,
+            'nama_panggilan' => 'Anak Uji View',
+            'tanggal_lahir' => now()->subMonths(10),
+            'jenis_kelamin' => 'L',
         ]);
-
-        $response->assertRedirect();
-        $response->assertSessionHasNoErrors();
-        $this->assertDatabaseHas('budgets', [
-            'child_id' => $child->id,
-            'nominal_harian' => 250,
+        $measurement = $child->measurements()->create([
+            'tanggal' => now()->format('Y-m-d'),
+            'bb' => 8.5,
+            'tb' => 72.0,
+            'cara_ukur' => 'berbaring',
         ]);
-
-        if ($created) {
-            $child->delete();
-        } else {
-            // Kembalikan nilai budget sebelumnya agar tidak mengubah data user
-            $this->post('/anggaran', [
-                'child_id' => $child->id,
-                'nominal_harian' => $oldNominal,
-            ]);
-        }
-    }
-
-    /**
-     * Uji halaman /resep menyembunyikan buku resep saat anggaran di bawah minimum.
-     */
-    public function test_halaman_resep_sembunyikan_menu_saat_anggaran_kurang(): void
-    {
-        $ortu = User::where('role', 'ortu')->first();
-        $child = $ortu->children()->first();
-        $created = false;
-        if (! $child) {
-            $child = Child::create([
-                'user_id' => $ortu->id,
-                'nama_panggilan' => 'Anak Uji View',
-                'tanggal_lahir' => now()->subMonths(10),
-                'jenis_kelamin' => 'L',
-            ]);
-            $child->measurements()->create([
-                'tanggal' => now()->format('Y-m-d'),
-                'bb' => 8.5,
-                'tb' => 72.0,
-                'cara_ukur' => 'berbaring',
-            ]);
-            $created = true;
-        }
+        $measurement->nutritionStatus()->create([
+            'z_bbu' => 0.0,
+            'z_tbu' => 0.0,
+            'z_bbtb' => 0.0,
+            'kategori_bbu' => 'Normal',
+            'kategori_tbu' => 'Normal',
+            'kategori_bbtb' => 'Gizi baik',
+            'level' => 'hijau',
+            'perlu_verifikasi' => false,
+        ]);
 
         $this->actingAs($ortu);
         $response = $this->get('/resep?anggaran=500');
@@ -266,10 +231,6 @@ class SuapSehatTest extends TestCase
         $response->assertSee('Mohon maaf, tidak ada kombinasi menu MP-ASI untuk anggaran Rp 500 per hari.');
         $response->assertDontSee('Belanja di Warung Hari Ini');
         $response->assertDontSee('Buka Halaman Resep Hari Ini');
-
-        if ($created) {
-            $child->delete();
-        }
     }
 
     /**

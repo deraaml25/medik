@@ -40,16 +40,7 @@ class ReminderService
                     ->exists();
 
                 if (! $adaAktif) {
-                    Reminder::firstOrCreate(
-                        [
-                            'child_id' => $child->id,
-                            'jenis' => 'ukur_ulang',
-                            'jatuh_tempo' => $hariIni->toDateString(),
-                        ],
-                        [
-                            'catatan' => "Data pengukuran sudah {$hariSejakUkur} hari. Ukur ulang di Posyandu/Puskesmas.",
-                        ]
-                    );
+                    Reminder::pastikanAda($child->id, 'ukur_ulang', $hariIni->toDateString(), "Data pengukuran sudah {$hariSejakUkur} hari. Ukur ulang di Posyandu/Puskesmas.");
                 }
             }
         }
@@ -63,16 +54,7 @@ class ReminderService
             $jatuhTempoTimbang = $bulanDepan->day(min($child->tanggal_lahir->day, $bulanDepan->daysInMonth));
         }
 
-        Reminder::firstOrCreate(
-            [
-                'child_id' => $child->id,
-                'jenis' => 'timbang',
-                'jatuh_tempo' => $jatuhTempoTimbang->toDateString(),
-            ],
-            [
-                'catatan' => 'Jadwal penimbangan bulanan di Posyandu.',
-            ]
-        );
+        Reminder::pastikanAda($child->id, 'timbang', $jatuhTempoTimbang->toDateString(), 'Jadwal penimbangan bulanan di Posyandu.');
 
         // 3. vitamin_a (R7): 6-11 bulan = 1x/tahun (Feb ATAU Agu, kapsul biru); 12+ bulan = Feb DAN Agu (kapsul merah)
         if ($usiaBulan >= 6.0) {
@@ -90,30 +72,12 @@ class ReminderService
 
                 if (! $sudahTahunIni) {
                     $target = $hariIni->month <= 2 ? $feb : ($hariIni->month <= 8 ? $agu : Carbon::create($tahun + 1, 2, 1));
-                    Reminder::firstOrCreate(
-                        [
-                            'child_id' => $child->id,
-                            'jenis' => 'vitamin_a',
-                            'jatuh_tempo' => $target->toDateString(),
-                        ],
-                        [
-                            'catatan' => 'Vitamin A kapsul biru (6–11 bulan), diberikan di Posyandu/Puskesmas.', // R7
-                        ]
-                    );
+                    Reminder::pastikanAda($child->id, 'vitamin_a', $target->toDateString(), 'Vitamin A kapsul biru (6–11 bulan), diberikan di Posyandu/Puskesmas.'); // R7
                 }
             } else {
                 foreach ([$feb, $agu] as $jadwal) {
                     if ($jadwal->gte($hariIni->copy()->startOfMonth())) {
-                        Reminder::firstOrCreate(
-                            [
-                                'child_id' => $child->id,
-                                'jenis' => 'vitamin_a',
-                                'jatuh_tempo' => $jadwal->toDateString(),
-                            ],
-                            [
-                                'catatan' => 'Vitamin A kapsul merah (12–59 bulan), diberikan di Posyandu/Puskesmas.', // R7
-                            ]
-                        );
+                        Reminder::pastikanAda($child->id, 'vitamin_a', $jadwal->toDateString(), 'Vitamin A kapsul merah (12–59 bulan), diberikan di Posyandu/Puskesmas.'); // R7
                     }
                 }
             }

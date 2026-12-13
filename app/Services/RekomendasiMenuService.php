@@ -12,6 +12,16 @@ use Illuminate\Support\Facades\Cache;
 class RekomendasiMenuService
 {
     /**
+     * Versi aturan penyusunan menu, disimpan di tabel recommendations.
+     * Naikkan setiap kali aturan seleksi menu berubah.
+     * 2.0: syarat energi 80-130% & MDD >= 5 (tugas 10), saring usia_min_bulan resep (tugas 12).
+     */
+    public const VERSI_ATURAN = '2.0';
+
+    /** Harga cadangan (Rp/100 g) bila bahan belum punya harga sama sekali. */
+    private const HARGA_CADANGAN_PER_100G = 2000.0;
+
+    /**
      * Faktor porsi berdasarkan usia anak:
      * - 6-8 bulan: x1.0
      * - 9-11 bulan: x1.5
@@ -270,6 +280,7 @@ class RekomendasiMenuService
 
         // Ambil resep tervalidasi dengan relasi ingredients dan food
         $resepList = RecipeTemplate::with(['ingredients.food.latestPrice'])
+            ->where('usia_min_bulan', '<=', $usiaBulan) // R9: hanya resep yang sesuai usia anak
             ->where('status_validasi', true)
             ->get();
 
@@ -302,7 +313,7 @@ class RekomendasiMenuService
                     $mengandungHewani = true;
                 }
 
-                $hargaPer100g = $food->latestPrice ? $food->latestPrice->harga_per_100g : 2000.0;
+                $hargaPer100g = $food->latestPrice?->harga_per_100g ?? self::HARGA_CADANGAN_PER_100G;
                 $gramDibutuhkan = $ing->gram_dasar_6_8_bulan * $faktor;
                 $biayaBahan = ($gramDibutuhkan * $hargaPer100g) / 100.0;
                 $totalBiayaResep += $biayaBahan;
@@ -393,6 +404,12 @@ class RekomendasiMenuService
             if (empty($kombinasiValid)) {
                 $menuHarian = $menuMinimum;
             } else {
+                // Syarat gizi: pakai hanya kombinasi yang lolos; bila tidak ada, perilaku lama + peringatan di view.
+                $kombinasiLolos = array_values(array_filter($kombinasiValid, fn ($k) => $this->memenuhiSyaratGizi($k['gizi_hari'])));
+                if (! empty($kombinasiLolos)) {
+                    $kombinasiValid = $kombinasiLolos;
+                }
+
                 $kombinasiValid = $this->peringkatKombinasi($kombinasiValid, $this->resepSeringDitolakIds($child));
 
                 // Pilih variasi yang berbeda signifikan untuk tombol "Variasi Menu Lain"
@@ -433,6 +450,7 @@ class RekomendasiMenuService
 
         $totalBiaya = array_sum(array_column($menuHarian, 'biaya'));
         $belanjaWarung = $this->susunBelanjaWarung($menuHarian);
+        $giziHarian = (new GiziMenuService)->hitungHari($menuHarian, $child, $usiaBulan);
 
         return [
             'bisa_mpasi' => true,
@@ -449,7 +467,8 @@ class RekomendasiMenuService
             'minimal_hewani' => $minimalHewani,
             'alergi' => $alergi,
             'belanja_warung' => $belanjaWarung,
-            'gizi' => (new GiziMenuService)->hitungHari($menuHarian, $child, $usiaBulan),
+            'gizi' => $giziHarian,
+            'syarat_gizi_terpenuhi' => $this->memenuhiSyaratGizi($giziHarian),
         ];
     }
 
@@ -475,6 +494,22 @@ class RekomendasiMenuService
             ->pluck('recipe_id')
             ->map(fn ($id) => (int) $id)
             ->all();
+    }
+
+    /**
+     * Syarat gizi menu harian: energi dalam rentang target MP-ASI (R6, config gizi.heuristik)
+     * dan skor keragaman >= MDD WHO (R2).
+     *
+     * @param  array<string, mixed>  $giziHari  hasil GiziMenuService::hitungHari
+     */
+    public function memenuhiSyaratGizi(array $giziHari): bool
+    {
+        $persen = $giziHari['persen_target_energi'] ?? null;
+
+        return $persen !== null
+            && $persen >= (float) config('gizi.heuristik.energi_persen_min', 80) // HEURISTIK
+            && $persen <= (float) config('gizi.heuristik.energi_persen_max', 130) // HEURISTIK
+            && (int) ($giziHari['skor_keragaman'] ?? 0) >= (int) config('gizi.mdd_min_kelompok', 5); // R2
     }
 
     /**
@@ -568,7 +603,8 @@ class RekomendasiMenuService
             $minimalHewani = KebijakanMenu::untuk($tipeStatus, $level)['minimal_hewani'];
             $giziService = new GiziMenuService;
 
-            $semuaResep = RecipeTemplate::with(['ingredients.food.prices'])
+            $semuaResep = RecipeTemplate::with(['ingredients.food.latestPrice'])
+                ->where('usia_min_bulan', '<=', $usiaBulan) // R9: hanya resep yang sesuai usia anak
                 ->where('status_validasi', true)
                 ->get();
 
@@ -585,12 +621,9 @@ class RekomendasiMenuService
                     if (! $food) {
                         continue;
                     }
-                    if (! empty($food->alergen) && in_array($food->alergen, $alergi, true)) {
+                    if (! empty($food->alergen) && in_array(strtolower($food->alergen), array_map('strtolower', $alergi), true)) {
                         $adaAlergi = true;
                         break;
-                    }
-                    if ($food->mengandung_madu ?? false) {
-                        $mengandungMadu = true;
                     }
                     if ($food->mengandung_madu ?? false) {
                         $mengandungMadu = true;
@@ -600,7 +633,7 @@ class RekomendasiMenuService
                         $mengandungHewani = true;
                     }
                     $gramAktual = round($ing->gram_dasar_6_8_bulan * $faktor, 1);
-                    $hargaPer100g = $food->prices->where('wilayah', 'nasional')->first()?->harga_per_100g ?? 0;
+                    $hargaPer100g = $food->latestPrice?->harga_per_100g ?? self::HARGA_CADANGAN_PER_100G;
                     $biayaBahan = ($gramAktual / 100) * $hargaPer100g;
                     $totalBiayaResep += $biayaBahan;
 
@@ -609,12 +642,7 @@ class RekomendasiMenuService
                         'kode' => $food->kode,
                         'nama' => $food->nama,
                         'gram' => $gramAktual,
-                        'urt' => $ing->urt,
                         'harga_100g' => $hargaPer100g,
-                        'satuan_eceran' => $food->satuan_eceran ?? null,
-                        'gram_per_eceran' => (float) ($food->gram_per_eceran ?? 100),
-                        'harga_per_eceran' => (int) ($food->harga_per_eceran ?? 0),
-                        'stok_dapur' => (bool) ($food->stok_dapur ?? false),
                         'biaya' => round($biayaBahan),
                         'kelompok_who' => $food->kelompok_who,
                         'mengandung_telur' => (bool) ($food->mengandung_telur ?? false),
@@ -717,6 +745,13 @@ class RekomendasiMenuService
                     continue;
                 }
 
+                $kandidatLolos = array_values(array_filter($kandidatHari, fn ($k) => $this->memenuhiSyaratGizi($k['gizi_hari'])));
+                if (! empty($kandidatLolos)) {
+                    $kandidatHari = $kandidatLolos;
+                } else {
+                    $peringatan[] = "Hari ke-{$h}: belum ada kombinasi yang memenuhi syarat energi dan 5 kelompok pangan.";
+                }
+
                 // Utamakan yang tidak mengulang kombinasi kelompok persis sama
                 usort($kandidatHari, fn ($a, $b) => $a['ulang_kelompok'] <=> $b['ulang_kelompok']);
                 $kandidatHari = $this->peringkatKombinasi($kandidatHari);
@@ -737,6 +772,7 @@ class RekomendasiMenuService
                     'total_biaya' => $terpilih['total'],
                     'melebihi_anggaran' => $terpilih['total'] > $nominalAnggaran,
                     'gizi' => $terpilih['gizi_hari'],
+                    'syarat_gizi_terpenuhi' => $this->memenuhiSyaratGizi($terpilih['gizi_hari']),
                 ];
             }
 

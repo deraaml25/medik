@@ -7,7 +7,6 @@ use App\Models\AuditLog;
 use App\Models\Child;
 use App\Models\Food;
 use App\Models\FoodPrice;
-use App\Models\NutritionStatus;
 use App\Models\PanduanMpasi;
 use App\Models\RecipeTemplate;
 use Illuminate\Http\RedirectResponse;
@@ -21,11 +20,15 @@ class AdminDashboardController extends Controller
     {
         $totalAnak = Child::count();
 
-        // Sebaran status agregat tanpa identitas
+        // Sebaran status agregat tanpa identitas, dari pengukuran terakhir tiap anak
+        // shortcut: memuat semua anak ke memori, ganti ke agregasi SQL bila anak > puluhan ribu
+        $levelTerakhir = Child::with('latestMeasurement.nutritionStatus')
+            ->get(['id'])
+            ->countBy(fn (Child $c) => $c->latestMeasurement?->nutritionStatus?->level);
         $sebaranStatus = [
-            'hijau' => NutritionStatus::where('level', 'hijau')->count(),
-            'kuning' => NutritionStatus::where('level', 'kuning')->count(),
-            'merah' => NutritionStatus::where('level', 'merah')->count(),
+            'hijau' => $levelTerakhir->get('hijau', 0),
+            'kuning' => $levelTerakhir->get('kuning', 0),
+            'merah' => $levelTerakhir->get('merah', 0),
         ];
 
         $resepTervalidasi = RecipeTemplate::where('status_validasi', true)->count();
@@ -95,7 +98,8 @@ class AdminDashboardController extends Controller
             'user_id' => auth()->id(),
             'aksi' => 'validasi_panduan_mpasi',
             'objek' => 'panduan_mpasi:'.$panduan->id,
-            'ringkasan' => ($statusBaru ? 'Memvalidasi' : 'Membatalkan validasi')." panduan: {$panduan->judul} ({$panduan->referensi_id})",
+            'detail' => ($statusBaru ? 'Memvalidasi' : 'Membatalkan validasi')." panduan: {$panduan->judul} ({$panduan->referensi_id})",
+            'waktu' => now(),
         ]);
 
         return back()->with('success', "Status validasi panduan '{$panduan->judul}' berhasil diperbarui.");
