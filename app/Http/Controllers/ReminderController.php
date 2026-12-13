@@ -6,6 +6,7 @@ use App\Models\Child;
 use App\Models\Reminder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 
 class ReminderController extends Controller
@@ -21,16 +22,7 @@ class ReminderController extends Controller
         $child = Child::findOrFail($validated['child_id']);
         Gate::authorize('update', $child);
 
-        Reminder::firstOrCreate(
-            [
-                'child_id' => $child->id,
-                'jenis' => 'imunisasi_manual',
-                'jatuh_tempo' => $validated['jatuh_tempo'],
-            ],
-            [
-                'catatan' => $validated['catatan'] ?? 'Jadwal imunisasi (catatan orang tua).',
-            ]
-        );
+        Reminder::pastikanAda($child->id, 'imunisasi_manual', Carbon::parse($validated['jatuh_tempo'])->toDateString(), $validated['catatan'] ?? 'Jadwal imunisasi (catatan orang tua).');
 
         return back()->with('success', 'Pengingat imunisasi berhasil ditambahkan.');
     }
