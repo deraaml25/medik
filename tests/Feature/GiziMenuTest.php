@@ -54,7 +54,6 @@ class GiziMenuTest extends TestCase
             'recipe_id' => $resep->id,
             'food_id' => $food->id,
             'gram_dasar_6_8_bulan' => 50,
-            'urt' => '5 sdm',
         ]);
 
         $service = new GiziMenuService;

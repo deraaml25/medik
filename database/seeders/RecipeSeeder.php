@@ -10,9 +10,10 @@ use Illuminate\Database\Seeder;
 class RecipeSeeder extends Seeder
 {
     /**
-     * Seeder 16 resep MP-ASI pangan lokal:
+     * Seeder 22 resep MP-ASI pangan lokal:
      * - 7 resep dasar SUAP SEHAT
      * - 9 resep MP-ASI usia 6–23 bulan dari Buku Resep Makanan Lokal Balita dan Ibu Hamil (Kemenkes RI)
+     * - 6 resep padat gizi kategori menengah–premium
      * Seluruh gram dasar dinormalisasi ke basis usia 6–8 bulan (faktor 1x).
      */
     public function run(): void

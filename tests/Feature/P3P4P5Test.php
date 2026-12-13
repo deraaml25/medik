@@ -143,7 +143,7 @@ class P3P4P5Test extends TestCase
         RecipeTemplate::query()->update(['status_validasi' => false]);
         for ($i = 1; $i <= 3; $i++) {
             $r = RecipeTemplate::create(['nama' => "Resep Tanpa Harga {$i}", 'kategori' => 'utama', 'tekstur' => 'lumat', 'langkah' => 'Masak.', 'status_validasi' => true]);
-            RecipeIngredient::create(['recipe_id' => $r->id, 'food_id' => $food->id, 'gram_dasar_6_8_bulan' => 50, 'urt' => '5 sdm']);
+            RecipeIngredient::create(['recipe_id' => $r->id, 'food_id' => $food->id, 'gram_dasar_6_8_bulan' => 50]);
         }
 
         $plan = (new RekomendasiMenuService)->susunRencanaMingguan($child, 10, 'hijau', 50000);
@@ -162,7 +162,7 @@ class P3P4P5Test extends TestCase
         RecipeTemplate::query()->update(['status_validasi' => false]);
         foreach ([$udang, $udang, $udang, $beras, $beras, $beras] as $i => $food) {
             $r = RecipeTemplate::create(['nama' => "Resep Alergen {$i}", 'kategori' => 'utama', 'tekstur' => 'lumat', 'langkah' => 'Masak.', 'status_validasi' => true]);
-            RecipeIngredient::create(['recipe_id' => $r->id, 'food_id' => $food->id, 'gram_dasar_6_8_bulan' => 30, 'urt' => '3 sdm']);
+            RecipeIngredient::create(['recipe_id' => $r->id, 'food_id' => $food->id, 'gram_dasar_6_8_bulan' => 30]);
         }
 
         $plan = (new RekomendasiMenuService)->susunRencanaMingguan($child, 10, 'hijau', 50000);
@@ -173,6 +173,21 @@ class P3P4P5Test extends TestCase
             ->pluck('food_id');
         $this->assertNotEmpty($foodIds);
         $this->assertNotContains($udang->id, $foodIds->all());
+    }
+
+    public function test_rencana_mingguan_tidak_memuat_field_yang_tidak_ada_di_tabel(): void
+    {
+        Cache::flush();
+        $user = User::factory()->create(['role' => 'ortu']);
+        $child = $this->makeChildWithStatus($user, 10);
+
+        $plan = (new RekomendasiMenuService)->susunRencanaMingguan($child, 10, 'hijau', 50000);
+        $bahan = $plan['hari'][0]['menu'][0]['bahan'][0];
+
+        foreach (['urt', 'satuan_eceran', 'gram_per_eceran', 'harga_per_eceran', 'stok_dapur'] as $kunci) {
+            $this->assertArrayNotHasKey($kunci, $bahan);
+        }
+        $this->assertArrayHasKey('harga_100g', $bahan);
     }
 
     public function test_p3_200_dummy_recipes_complete_under_one_second(): void
@@ -194,7 +209,6 @@ class P3P4P5Test extends TestCase
                 'recipe_id' => $r->id,
                 'food_id' => $food->id,
                 'gram_dasar_6_8_bulan' => 30,
-                'urt' => '3 sdm',
             ]);
         }
 
@@ -258,7 +272,6 @@ class P3P4P5Test extends TestCase
             'recipe_id' => $resepMadu->id,
             'food_id' => $madu->id,
             'gram_dasar_6_8_bulan' => 10,
-            'urt' => '1 sdt',
         ]);
 
         $child10 = $this->makeChildWithStatus($user, 10);
