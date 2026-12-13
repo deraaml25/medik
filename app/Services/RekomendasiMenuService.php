@@ -588,12 +588,9 @@ class RekomendasiMenuService
                     if (! $food) {
                         continue;
                     }
-                    if (! empty($food->alergen) && in_array($food->alergen, $alergi, true)) {
+                    if (! empty($food->alergen) && in_array(strtolower($food->alergen), array_map('strtolower', $alergi), true)) {
                         $adaAlergi = true;
                         break;
-                    }
-                    if ($food->mengandung_madu ?? false) {
-                        $mengandungMadu = true;
                     }
                     if ($food->mengandung_madu ?? false) {
                         $mengandungMadu = true;

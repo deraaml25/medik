@@ -150,6 +150,30 @@ class P3P4P5Test extends TestCase
         $this->assertEquals(2000.0, $plan['hari'][0]['menu'][0]['bahan'][0]['harga_100g']);
     }
 
+    public function test_rencana_mingguan_saring_alergen_tanpa_peka_huruf_besar(): void
+    {
+        Cache::flush();
+        $user = User::factory()->create(['role' => 'ortu']);
+        $child = $this->makeChildWithStatus($user, 10, 'hijau', ['Udang']);
+        $udang = Food::where('alergen', 'udang')->firstOrFail();
+        $beras = Food::where('kode', 'beras')->firstOrFail();
+
+        RecipeTemplate::query()->update(['status_validasi' => false]);
+        foreach ([$udang, $udang, $udang, $beras, $beras, $beras] as $i => $food) {
+            $r = RecipeTemplate::create(['nama' => "Resep Alergen {$i}", 'kategori' => 'utama', 'tekstur' => 'lumat', 'langkah' => 'Masak.', 'status_validasi' => true]);
+            RecipeIngredient::create(['recipe_id' => $r->id, 'food_id' => $food->id, 'gram_dasar_6_8_bulan' => 30, 'urt' => '3 sdm']);
+        }
+
+        $plan = (new RekomendasiMenuService)->susunRencanaMingguan($child, 10, 'hijau', 50000);
+
+        $foodIds = collect($plan['hari'])
+            ->flatMap(fn ($h) => $h['menu'])
+            ->flatMap(fn ($m) => $m['bahan'])
+            ->pluck('food_id');
+        $this->assertNotEmpty($foodIds);
+        $this->assertNotContains($udang->id, $foodIds->all());
+    }
+
     public function test_p3_200_dummy_recipes_complete_under_one_second(): void
     {
         Cache::flush();
