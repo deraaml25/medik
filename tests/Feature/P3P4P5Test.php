@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AuditLog;
 use App\Models\Child;
 use App\Models\Food;
 use App\Models\FoodLog;
@@ -231,9 +232,9 @@ class P3P4P5Test extends TestCase
             ->assertRedirect();
 
         $this->assertTrue($unvalidated->fresh()->status_validasi);
-        $this->assertDatabaseHas('audit_logs', [
-            'objek' => 'panduan_mpasi:'.$unvalidated->id,
-        ]);
+        $log = AuditLog::where('objek', 'panduan_mpasi:'.$unvalidated->id)->firstOrFail();
+        $this->assertStringStartsWith('Memvalidasi panduan: Kartu Belum Validasi Rahasia', $log->detail);
+        $this->assertNotNull($log->waktu);
 
         // Madu tersaring untuk anak < 12 bulan
         $madu = Food::create([
