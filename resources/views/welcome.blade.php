@@ -3,6 +3,34 @@
 @section('title', 'SUAP SEHAT - Keputusan Cerdas MPASI Pangan Lokal')
 
 @section('content')
+<style>
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes floatBowl {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-6px); }
+    }
+    .hero .wrap { align-items: center; gap: 2.5rem; }
+    .hero h1 { animation: fadeUp .55s ease-out both; }
+    .hero p { animation: fadeUp .65s ease-out .08s both; }
+    .hero .bowl { animation: floatBowl 4s ease-in-out infinite; }
+    .card {
+        animation: fadeUp .7s ease-out .12s both;
+        transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 14px 30px rgba(30, 64, 175, 0.08);
+    }
+    .btn { transition: transform .2s ease, box-shadow .2s ease; }
+    .btn:hover { transform: translateY(-1px); }
+    @media (prefers-reduced-motion: reduce) {
+        .hero h1, .hero p, .hero .bowl, .card { animation: none; }
+        .card, .btn { transition: none; }
+    }
+</style>
 <section class="hero">
     <div class="wrap">
         <div>
@@ -42,12 +70,11 @@
             <label for="em">Email</label>
             <input id="em" name="email" type="email" autocomplete="username" value="{{ old('email') }}" required>
 
-            <label for="pw">Kata sandi</label>
-            <input id="pw" name="password" type="password" autocomplete="current-password" required>
-
-            <p style="text-align:right;margin:-.3rem 0 .9rem;font-size:.85rem;">
-                <a href="{{ route('password.request') }}" style="color:var(--p);font-weight:700;">Lupa password?</a>
-            </p>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <label for="pw" style="margin:0;">Kata sandi</label>
+                <a href="{{ route('password.request') }}" style="color:var(--p);font-weight:700;font-size:.85rem;">Lupa password?</a>
+            </div>
+            <input id="pw" name="password" type="password" autocomplete="current-password" required style="margin-top:.35rem;">
 
             <button type="submit" class="btn" style="width:100%">Masuk</button>
 

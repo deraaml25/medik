@@ -84,6 +84,7 @@ return [
     'heuristik' => [
         'energi_persen_min' => 80, // HEURISTIK // TODO-AHLI-GIZI
         'energi_persen_max' => 130, // HEURISTIK // TODO-AHLI-GIZI
+        'maks_anak_per_akun' => 5, // HEURISTIK: batas wajar jumlah anak per akun
     ],
 
     // R2: Minimum Dietary Diversity (MDD) WHO/UNICEF 2021: >= 5 dari 8 kelompok pangan
@@ -94,5 +95,16 @@ return [
         'obesitas_merah' => true, // TODO-AHLI-GIZI: apakah BB/TB > +3 masuk level merah
         'tren_jadi_kuning' => true, // TODO-AHLI-GIZI: apakah bb_tidak_naik langsung memicu level kuning
         'batas_kuning_lebih' => 2.0, // TODO-AHLI-GIZI: ambang BB/TB > +2 sampai +3 masuk tipe 'lebih'
+    ],
+
+    'kategori_materi' => [
+        'ASI',
+        'MPASI',
+        'Keamanan Makan',
+        'Tumbuh Kembang',
+        'Imunisasi',
+        'Tidur',
+        'Tumbuh Gigi',
+        'Anak Susah Makan',
     ],
 ];

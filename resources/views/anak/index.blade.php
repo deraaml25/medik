@@ -18,9 +18,21 @@
         <div class="grid g2">
             {{-- Form Profil Anak --}}
             <div class="card">
-                <h2>Profil Anak</h2>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.75rem;">
+                    <h2 style="margin:0;">{{ $child ? 'Profil Anak' : 'Tambah Profil Anak Baru' }}</h2>
+                    @if($child)
+                        <a href="{{ route('anak.index', ['baru' => 1]) }}" class="btn o sm">+ Tambah Anak</a>
+                    @else
+                        <a href="{{ route('anak.index') }}" class="btn o sm">Kembali</a>
+                    @endif
+                </div>
                 <form action="{{ route('anak.store') }}" method="POST" id="formProfil">
                     @csrf
+                    @if($child)
+                        <input type="hidden" name="child_id" value="{{ $child->id }}">
+                    @else
+                        <input type="hidden" name="tambah_baru" value="1">
+                    @endif
                     <label for="nm">Nama Panggilan</label>
                     <input id="nm" name="nama_panggilan" value="{{ old('nama_panggilan', $child->nama_panggilan ?? '') }}" required>
 
@@ -60,11 +72,20 @@
                         @endforeach
                     </div>
 
+                    @php
+                        $alergiStandar = ['telur', 'ikan', 'kedelai', 'susu sapi', 'kacang', 'udang'];
+                        $alergiLainnyaVal = implode(', ', array_diff($child->alergi ?? [], $alergiStandar));
+                    @endphp
+                    <div style="margin:.75rem 0 1rem;">
+                        <label for="alergi_lainnya" style="font-size:.88rem;color:var(--mu);">Alergi / pantangan lainnya (opsional, pisahkan dengan koma)</label>
+                        <input id="alergi_lainnya" type="text" name="alergi_lainnya" value="{{ old('alergi_lainnya', $alergiLainnyaVal) }}" placeholder="Misal: ayam, wortel, pisang" maxlength="200">
+                    </div>
+
                     <div style="margin:1rem 0;">
-                        <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;font-weight:600;">
+                        <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;font-weight:600;justify-content:flex-start;">
                             <input type="hidden" name="masih_asi" value="0">
-                            <input type="checkbox" name="masih_asi" value="1" {{ old('masih_asi', $child->masih_asi ?? true) ? 'checked' : '' }}>
-                            Apakah anak masih mendapat ASI?
+                            <input type="checkbox" name="masih_asi" value="1" style="width:auto;margin:0;flex-shrink:0;" {{ old('masih_asi', $child->masih_asi ?? true) ? 'checked' : '' }}>
+                            <span>Apakah anak masih mendapat ASI?</span>
                         </label>
                     </div>
 

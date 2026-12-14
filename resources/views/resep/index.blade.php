@@ -80,7 +80,9 @@
                         @php
                             $periodeAnggaran = session('anggaran_periode', 'harian');
                             $isMingguan = $periodeAnggaran === 'mingguan';
-                            $nilaiInputAnggaran = $isMingguan ? $dataResep['anggaran'] * 7 : $dataResep['anggaran'];
+                            $nilaiInputAnggaran = $isMingguan
+                                ? (session('anggaran_nominal_mingguan') ?? ($dataResep['anggaran'] * 7))
+                                : $dataResep['anggaran'];
                             $nilaiMinTampil = $isMingguan ? $dataResep['anggaran_minimum'] * 7 : $dataResep['anggaran_minimum'];
                             $satuanPeriode = $isMingguan ? 'per minggu' : 'per hari';
                         @endphp
@@ -119,11 +121,25 @@
                         </div>
                     </div>
                 @else
+                    @php
+                        $totalBelanjaWarung = (int) ($dataResep['belanja_warung']['total_belanja_warung'] ?? 0);
+                        $belanjaMasukAnggaran = $totalBelanjaWarung <= (int) $dataResep['anggaran'];
+                    @endphp
                     <div style="margin:.8rem 0;padding:.85rem 1rem;background:var(--s);border-radius:14px;">
                         <p style="margin:0;font-size:.95rem;">
                             <b>Total Nilai Porsi Menu: Rp {{ number_format($dataResep['total_biaya'], 0, ',', '.') }}</b> dari anggaran <b>Rp {{ number_format($dataResep['anggaran'], 0, ',', '.') }}</b>.
                             <span style="color:var(--g);font-weight:700;">&#10003; Menu masuk anggaran keluarga.</span>
                         </p>
+                        @if($totalBelanjaWarung > 0)
+                            <p style="margin:.45rem 0 0;font-size:.9rem;">
+                                <b>Estimasi Belanja Warung: Rp {{ number_format($totalBelanjaWarung, 0, ',', '.') }}</b>
+                                @if($belanjaMasukAnggaran)
+                                    <span style="color:var(--g);font-weight:700;">&#10003; Cukup dengan uang belanja Rp {{ number_format($dataResep['anggaran'], 0, ',', '.') }}.</span>
+                                @else
+                                    <span style="color:#b45309;font-weight:700;">&#9888; Melebihi uang belanja Rp {{ number_format($dataResep['anggaran'], 0, ',', '.') }} (karena satuan beli minimal di warung; sisa bahan bisa untuk hari berikutnya).</span>
+                                @endif
+                            </p>
+                        @endif
                     </div>
                 @endif
 
@@ -165,6 +181,19 @@
                 </details>
             @endif
 
+            @php
+                $belanjaMingguanTotal = (int) ($rencanaMingguan['belanja_mingguan']['total_belanja_warung'] ?? 0);
+                $mingguanMelebihiAnggaran = $isMingguan && !empty($rencanaMingguan['tersedia']) && $belanjaMingguanTotal > (int) $nilaiInputAnggaran;
+            @endphp
+
+            @if($mingguanMelebihiAnggaran)
+                <div class="warn" role="alert" style="margin-top:1.25rem;">
+                    <strong>Anggaran mingguan belum mencukupi estimasi belanja warung 7 hari.</strong><br>
+                    Anggaran Anda: <b>Rp {{ number_format($nilaiInputAnggaran, 0, ',', '.') }}/minggu</b>,
+                    sedangkan estimasi belanja warung 7 hari paling hemat: <b>Rp {{ number_format($belanjaMingguanTotal, 0, ',', '.') }}</b>.
+                    Silakan naikkan anggaran mingguan Anda agar rekomendasi menu dapat ditampilkan.
+                </div>
+            @elseif(! ($dataResep['anggaran_terlalu_kecil'] ?? false))
             @if($level !== 'merah')
                 <div style="display:flex;gap:.5rem;margin-top:1.25rem;" role="tablist" aria-label="Pilih Tampilan Rencana">
                     <button type="button" id="tabBtnHariIni" class="btn sm" onclick="switchResepTab('hari_ini')" role="tab" aria-selected="true">Hari Ini</button>
@@ -269,7 +298,7 @@
 
                                 @if($s === 0)
                                     <div style="margin-top:1rem;font-size:.82rem;color:var(--mu);">
-                                        Takaran porsi disesuaikan untuk usia {{ floor($usiaBulan) }} bulan (faktor {{ $dataResep['faktor_porsi'] }}&times;).
+                                        Takaran porsi disesuaikan untuk usia {{ floor($usiaBulan) }} bulan.
                                     </div>
                                 @endif
                             </div>
@@ -483,7 +512,7 @@
                             @foreach($bahanSegar as $item)
                                 <label class="shop-row">
                                     <span class="shop-row-main">
-                                        <input type="checkbox">
+                                        <input type="checkbox" class="belanja-harian-cb" data-item="{{ $item['nama'] }}">
                                         <span>
                                             <span class="shop-row-title">
                                                 {{ $item['nama'] }}
@@ -506,10 +535,52 @@
                             @endforeach
                         </div>
                     @endif
+
+                    <div style="display:flex;justify-content:flex-end;align-items:center;gap:.5rem;margin-top:1rem;">
+                        <span id="belanjaHarianStatus" style="font-size:.82rem;color:var(--g);font-weight:600;display:none;">Tersimpan</span>
+                        <button type="button" id="btnEditBelanjaHarian" class="btn o sm" style="display:none;">Edit</button>
+                        <button type="button" id="btnSimpanBelanjaHarian" class="btn sm">Simpan</button>
+                    </div>
                 </div>
+                <script>
+                    (function () {
+                        const key = 'suapsehat_belanja_harian_{{ $child->id }}_{{ now()->toDateString() }}';
+                        const cbs = Array.from(document.querySelectorAll('.belanja-harian-cb'));
+                        const btnSimpan = document.getElementById('btnSimpanBelanjaHarian');
+                        const btnEdit = document.getElementById('btnEditBelanjaHarian');
+                        const statusEl = document.getElementById('belanjaHarianStatus');
+                        if (!cbs.length || !btnSimpan || !btnEdit) return;
+
+                        function setLocked(locked) {
+                            cbs.forEach(cb => { cb.disabled = locked; });
+                            btnSimpan.style.display = locked ? 'none' : 'inline-flex';
+                            btnEdit.style.display = locked ? 'inline-flex' : 'none';
+                            if (statusEl) statusEl.style.display = locked ? 'inline' : 'none';
+                        }
+
+                        try {
+                            const saved = JSON.parse(localStorage.getItem(key) || 'null');
+                            if (saved && Array.isArray(saved.checked)) {
+                                cbs.forEach(cb => { cb.checked = saved.checked.includes(cb.dataset.item); });
+                                if (saved.locked) setLocked(true);
+                            }
+                        } catch (e) {}
+
+                        btnSimpan.addEventListener('click', function () {
+                            const checked = cbs.filter(cb => cb.checked).map(cb => cb.dataset.item);
+                            localStorage.setItem(key, JSON.stringify({ checked, locked: true }));
+                            setLocked(true);
+                        });
+
+                        btnEdit.addEventListener('click', function () {
+                            const checked = cbs.filter(cb => cb.checked).map(cb => cb.dataset.item);
+                            localStorage.setItem(key, JSON.stringify({ checked, locked: false }));
+                            setLocked(false);
+                        });
+                    })();
+                </script>
             @endif
             @endif
-            </div> {{-- end #panelHariIni --}}
 
             {{-- Catatan Makan & Skor Keragaman Aktual Hari Ini --}}
             <div class="card" style="margin-top:1.5rem;">
@@ -583,10 +654,52 @@
                         <button type="submit" class="btn sm" style="justify-self:start;">Simpan Catatan Makan</button>
                     </form>
                 </details>
+
+                @php
+                    $riwayatMakan = $child->foodLogs()->with('recipe')->orderByDesc('tanggal')->orderByDesc('id')->limit(15)->get();
+                @endphp
+                <details style="margin-top:.75rem;">
+                    <summary style="cursor:pointer;font-weight:600;color:var(--d);">Riwayat Catatan Makan ({{ $riwayatMakan->count() }})</summary>
+                    @if($riwayatMakan->isEmpty())
+                        <p style="font-size:.88rem;color:var(--mu);margin:.5rem 0 0;">Belum ada riwayat catatan makan.</p>
+                    @else
+                        <div style="display:grid;gap:.5rem;margin-top:.75rem;">
+                            @foreach($riwayatMakan as $log)
+                                <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.6rem .85rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:.86rem;">
+                                    <div>
+                                        <strong>{{ $log->recipe?->nama ?? $log->deskripsi_bebas ?? 'Makanan' }}</strong>
+                                        <span class="tag">{{ ucfirst($log->waktu_makan) }}</span>
+                                        <span class="tag">{{ ucfirst($log->porsi_habis) }}</span>
+                                        @if($log->reaksi && $log->reaksi !== 'tidak_ada')
+                                            <span class="tag" style="background:#fee2e2;color:#991b1b;">Reaksi: {{ ucfirst($log->reaksi) }}</span>
+                                        @endif
+                                        @if($log->catatan)
+                                            <div style="color:var(--mu);margin-top:.2rem;">{{ $log->catatan }}</div>
+                                        @endif
+                                    </div>
+                                    <span style="color:var(--mu);font-size:.82rem;">{{ \Carbon\Carbon::parse($log->tanggal)->format('d/m/Y') }}</span>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </details>
             </div>
+            </div> {{-- end #panelHariIni --}}
 
             @if($level !== 'merah' && !empty($rencanaMingguan['tersedia']) && !$dataResep['anggaran_terlalu_kecil'] && $dataResep['masuk_anggaran'])
+                @php
+                    $belanjaMingguanTotal = (int) ($rencanaMingguan['belanja_mingguan']['total_belanja_warung'] ?? 0);
+                    $mingguanMelebihiAnggaran = $isMingguan && $belanjaMingguanTotal > (int) $nilaiInputAnggaran;
+                @endphp
                 <div id="panel7Hari" style="display:none;margin-top:1.25rem;">
+                    @if($mingguanMelebihiAnggaran)
+                        <div class="warn" role="alert">
+                            <strong>Anggaran mingguan belum mencukupi estimasi belanja warung 7 hari.</strong><br>
+                            Anggaran Anda: <b>Rp {{ number_format($nilaiInputAnggaran, 0, ',', '.') }}/minggu</b>,
+                            sedangkan estimasi belanja warung 7 hari paling hemat: <b>Rp {{ number_format($belanjaMingguanTotal, 0, ',', '.') }}</b>.
+                            Silakan naikkan anggaran mingguan Anda agar rencana menu 7 hari dapat ditampilkan.
+                        </div>
+                    @else
                     <div class="card">
                         <h2>Rencana Menu 7 Hari</h2>
                         <p style="font-size:.9rem;color:var(--mu);">
@@ -703,6 +816,7 @@
                             </div>
                         @endif
                     </div>
+                    @endif
                 </div>
             @endif
 
@@ -727,6 +841,7 @@
                     }
                 }
             </script>
+            @endif
 
             @if($isRujukan)
                     </div>

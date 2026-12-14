@@ -12,7 +12,8 @@ class MenuHalamanService
         protected ZScoreService $zScoreService,
         protected NutrisiService $nutrisiService,
         protected RekomendasiMenuService $menuService,
-        protected FoodLogService $foodLogService
+        protected FoodLogService $foodLogService,
+        protected AnakAktif $anakAktif
     ) {}
 
     /**
@@ -22,7 +23,7 @@ class MenuHalamanService
      */
     public function siapkanDataMenu(User $user, int $rotasi = 0, ?int $anggaranKustom = null): array
     {
-        $child = $user->children()->with(['latestMeasurement.nutritionStatus', 'budget'])->first();
+        $child = $this->anakAktif->untuk($user, ['latestMeasurement.nutritionStatus', 'budget']);
 
         if (! $child || ! $child->latestMeasurement) {
             return [

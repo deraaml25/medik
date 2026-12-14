@@ -96,3 +96,8 @@
         display: none !important;
     }
 }
+
+.book-page {
+    overflow-y: auto !important;
+    box-sizing: border-box;
+}

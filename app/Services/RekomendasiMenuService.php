@@ -410,6 +410,15 @@ class RekomendasiMenuService
                     $kombinasiValid = $kombinasiLolos;
                 }
 
+                // Prioritaskan kombinasi yang estimasi belanja warungnya juga masuk anggaran
+                $kombinasiMasukBelanja = array_values(array_filter(
+                    $kombinasiValid,
+                    fn ($k) => ($this->susunBelanjaWarung($k['menu'])['total_belanja_warung'] ?? 0) <= $nominalAnggaran
+                ));
+                if (! empty($kombinasiMasukBelanja)) {
+                    $kombinasiValid = $kombinasiMasukBelanja;
+                }
+
                 $kombinasiValid = $this->peringkatKombinasi($kombinasiValid, $this->resepSeringDitolakIds($child));
 
                 // Pilih variasi yang berbeda signifikan untuk tombol "Variasi Menu Lain"
@@ -750,6 +759,15 @@ class RekomendasiMenuService
                     $kandidatHari = $kandidatLolos;
                 } else {
                     $peringatan[] = "Hari ke-{$h}: belum ada kombinasi yang memenuhi syarat energi dan 5 kelompok pangan.";
+                }
+
+                // Prioritaskan kombinasi yang estimasi belanja warungnya masuk anggaran harian
+                $kandidatMasukBelanja = array_values(array_filter(
+                    $kandidatHari,
+                    fn ($k) => ($this->susunBelanjaWarung($k['menu'])['total_belanja_warung'] ?? 0) <= $nominalAnggaran
+                ));
+                if (! empty($kandidatMasukBelanja)) {
+                    $kandidatHari = $kandidatMasukBelanja;
                 }
 
                 // Utamakan yang tidak mengulang kombinasi kelompok persis sama

@@ -9,9 +9,11 @@ use App\Models\Budget;
 use App\Models\Child;
 use App\Models\Measurement;
 use App\Models\NutritionStatus;
+use App\Services\AnakAktif;
 use App\Services\NutrisiService;
 use App\Services\ZScoreService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -20,13 +22,16 @@ class ChildController extends Controller
 {
     public function __construct(
         protected ZScoreService $zScoreService,
-        protected NutrisiService $nutrisiService
+        protected NutrisiService $nutrisiService,
+        protected AnakAktif $anakAktif
     ) {}
 
-    public function index(): View
+    public function index(Request $request): View
     {
         $user = Auth::user();
-        $child = $user->children()->with(['measurements.nutritionStatus', 'budget'])->first();
+        $child = $request->boolean('baru')
+            ? null
+            : $this->anakAktif->untuk($user, ['measurements.nutritionStatus', 'budget']);
 
         return view('anak.index', compact('child'));
     }
@@ -36,23 +41,54 @@ class ChildController extends Controller
         $user = Auth::user();
         $validated = $request->validated();
 
-        $child = $user->children()->first();
+        $alergiUtama = array_map(fn ($v) => mb_strtolower(trim((string) $v)), $validated['alergi'] ?? []);
+        $alergiLainnya = array_filter(array_map(
+            fn ($v) => mb_strtolower(trim($v)),
+            explode(',', (string) $request->input('alergi_lainnya', ''))
+        ));
+        $validated['alergi'] = array_values(array_unique(array_merge($alergiUtama, $alergiLainnya)));
+
+        $child = null;
+        if ($request->filled('child_id')) {
+            $child = Child::findOrFail((int) $request->input('child_id'));
+            Gate::authorize('update', $child);
+        } elseif (! $request->boolean('tambah_baru')) {
+            $child = $this->anakAktif->untuk($user);
+        }
 
         if ($child) {
             $child->update($validated);
             $pesan = 'Profil anak berhasil diperbarui.';
         } else {
+            $maksAnak = (int) config('gizi.heuristik.maks_anak_per_akun', 5);
+            if ($user->children()->count() >= $maksAnak) {
+                return back()->withErrors(['nama_panggilan' => "Maksimal {$maksAnak} profil anak per akun."])->withInput();
+            }
+
             $child = $user->children()->create($validated);
-            // Inisialisasi anggaran default
             Budget::create([
                 'child_id' => $child->id,
                 'nominal_harian' => 25000,
                 'wilayah' => 'nasional',
             ]);
+            $this->anakAktif->pilih($user, $child->id);
             $pesan = 'Profil anak berhasil disimpan.';
         }
 
         return redirect()->route('anak.index')->with('success', $pesan);
+    }
+
+    public function pilihAktif(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'child_id' => ['required', 'integer', 'exists:children,id'],
+        ]);
+
+        $child = Child::findOrFail((int) $request->input('child_id'));
+        Gate::authorize('update', $child);
+        $this->anakAktif->pilih(Auth::user(), $child->id);
+
+        return back()->with('success', "Beralih ke profil {$child->nama_panggilan}.");
     }
 
     public function storeMeasurement(MeasurementRequest $request): RedirectResponse
@@ -145,6 +181,7 @@ class ChildController extends Controller
         Gate::authorize('delete', $child);
 
         $child->delete();
+        $this->anakAktif->hapusSesi();
 
         AuditLog::create([
             'user_id' => Auth::id(),

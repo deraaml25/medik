@@ -60,7 +60,7 @@
                 <thead>
                     <tr>
                         <th>Judul &amp; Isi</th>
-                        <th>Usia (bln)</th>
+                        <th style="white-space:nowrap;">Usia (bln)</th>
                         <th>Referensi</th>
                         <th>Status</th>
                         <th>Aksi</th>
@@ -92,6 +92,52 @@
                                         {{ $p->status_validasi ? 'Batalkan' : 'Validasi' }}
                                     </button>
                                 </form>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card" style="margin-top:2rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;">
+                <h2 style="margin:0;">Validasi Perpustakaan Materi</h2>
+                <a href="{{ route('admin.materi.create') }}" class="btn o sm">+ Buat Materi</a>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Judul &amp; Kategori</th>
+                        <th style="white-space:nowrap;">Usia (bln)</th>
+                        <th>Sumber</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($materiList ?? [] as $m)
+                        <tr>
+                            <td>
+                                <strong>{{ $m->judul }}</strong>
+                                <div style="font-size:.82rem;color:var(--mu);">{{ $m->kategori }}</div>
+                            </td>
+                            <td style="white-space:nowrap;">{{ $m->usia_min_bulan }}–{{ $m->usia_maks_bulan ?? 'Semua' }}</td>
+                            <td>{{ $m->sumber_nama }} @if($m->referensi_id)({{ $m->referensi_id }})@endif</td>
+                            <td>
+                                <span class="tag {{ $m->status_validasi ? 'h' : '' }}">
+                                    {{ $m->status_validasi ? 'Tervalidasi' : 'Belum' }}
+                                </span>
+                            </td>
+                            <td>
+                                <div style="display:flex;gap:.4rem;flex-wrap:nowrap;">
+                                    <form action="{{ route('admin.validasi.materi', $m->id) }}" method="POST" style="margin:0;">
+                                        @csrf
+                                        <button type="submit" class="btn sm {{ $m->status_validasi ? 'o' : '' }}">
+                                            {{ $m->status_validasi ? 'Batalkan' : 'Validasi' }}
+                                        </button>
+                                    </form>
+                                    <a href="{{ route('admin.materi.edit', $m->id) }}" class="btn o sm">Edit</a>
+                                </div>
                             </td>
                         </tr>
                     @endforeach

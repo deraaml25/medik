@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Materi;
+use App\Models\RecipeTemplate;
+use App\Services\AnakAktif;
 use App\Services\GrafikPertumbuhanService;
 use App\Services\NutrisiService;
 use App\Services\RekomendasiMenuService;
@@ -15,13 +18,14 @@ class DashboardController extends Controller
     public function __construct(
         protected ZScoreService $zScoreService,
         protected NutrisiService $nutrisiService,
-        protected RekomendasiMenuService $menuService
+        protected RekomendasiMenuService $menuService,
+        protected AnakAktif $anakAktif
     ) {}
 
     public function index(Request $request): View
     {
         $user = Auth::user();
-        $child = $user->children()->with(['latestMeasurement.nutritionStatus', 'measurements.nutritionStatus', 'budget'])->first();
+        $child = $this->anakAktif->untuk($user, ['latestMeasurement.nutritionStatus', 'measurements.nutritionStatus', 'budget']);
 
         $analysis = null;
         $measurements = collect();
@@ -69,6 +73,48 @@ class DashboardController extends Controller
             ? (new GrafikPertumbuhanService($this->zScoreService))->siapkanData($child, $measurements, $indikatorGrafik)
             : ['lms_rows' => collect(), 'titik_anak' => []];
 
-        return view('dashboard', compact('child', 'analysis', 'measurements', 'budgetNominal', 'usiaBulan', 'indikatorGrafik', 'dataBasi', 'hariSejakUkur', 'reminders', 'grafikData'));
+        $materiRekomendasi = collect();
+        $resepRekomendasi = collect();
+        if ($child) {
+            $materiRekomendasi = Materi::query()
+                ->where('status_validasi', true)
+                ->whereNotNull('dipublikasikan_pada')
+                ->where('dipublikasikan_pada', '<=', now())
+                ->where('usia_min_bulan', '<=', $usiaBulan)
+                ->where(function ($q) use ($usiaBulan): void {
+                    $q->whereNull('usia_maks_bulan')->orWhere('usia_maks_bulan', '>=', $usiaBulan);
+                })
+                ->orderByDesc('dipublikasikan_pada')
+                ->limit(3)
+                ->get(['id', 'judul', 'slug', 'kategori', 'ringkasan']);
+
+            if ($usiaBulan >= 6.0) {
+                $alergiAnak = array_values(array_filter(array_map('strtolower', $child->alergi ?? [])));
+                $favoritResep = $child->resepFavorit()
+                    ->with('recipe:id,nama,tekstur,usia_min_bulan,status_validasi')
+                    ->whereHas('recipe', function ($q) use ($usiaBulan, $alergiAnak): void {
+                        $q->where('status_validasi', true)->where('usia_min_bulan', '<=', $usiaBulan);
+                        if (! empty($alergiAnak)) {
+                            $q->whereDoesntHave('ingredients.food', fn ($fq) => $fq->whereIn('alergen', $alergiAnak));
+                        }
+                    })
+                    ->limit(3)
+                    ->get()
+                    ->pluck('recipe')
+                    ->filter();
+
+                $resepRekomendasi = $favoritResep->isNotEmpty()
+                    ? $favoritResep
+                    : RecipeTemplate::query()
+                        ->where('status_validasi', true)
+                        ->where('usia_min_bulan', '<=', $usiaBulan)
+                        ->when(! empty($alergiAnak), fn ($q) => $q->whereDoesntHave('ingredients.food', fn ($fq) => $fq->whereIn('alergen', $alergiAnak)))
+                        ->orderBy('nama')
+                        ->limit(3)
+                        ->get(['id', 'nama', 'tekstur', 'usia_min_bulan']);
+            }
+        }
+
+        return view('dashboard', compact('child', 'analysis', 'measurements', 'budgetNominal', 'usiaBulan', 'indikatorGrafik', 'dataBasi', 'hariSejakUkur', 'reminders', 'grafikData', 'materiRekomendasi', 'resepRekomendasi'));
     }
 }

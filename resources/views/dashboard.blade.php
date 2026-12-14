@@ -176,6 +176,26 @@
                     }
                 @endphp
 
+                <style>
+                    @keyframes drawChartLine {
+                        from { stroke-dashoffset: 1200; }
+                        to { stroke-dashoffset: 0; }
+                    }
+                    @keyframes popDot {
+                        from { opacity: 0; transform: scale(0); }
+                        to { opacity: 1; transform: scale(1); }
+                    }
+                    svg[aria-label="Grafik pertumbuhan"] path {
+                        stroke-dasharray: 1200;
+                        stroke-dashoffset: 1200;
+                        animation: drawChartLine 1.1s cubic-bezier(.22, 1, .36, 1) forwards;
+                    }
+                    svg[aria-label="Grafik pertumbuhan"] circle {
+                        transform-box: fill-box;
+                        transform-origin: center;
+                        animation: popDot .4s cubic-bezier(.22, 1, .36, 1) .65s both;
+                    }
+                </style>
                 <svg viewBox="0 0 {{ $W }} {{ $H }}" role="img" aria-label="Grafik pertumbuhan">
                     {{-- Grid sumbu X --}}
                     @for($m = 0; $m <= 24; $m += 3)
@@ -210,55 +230,50 @@
                     <text x="{{ $W - 25 }}" y="130" font-size="11" fill="var(--y)" text-anchor="end">-2 SD</text>
                     <text x="{{ $W - 25 }}" y="180" font-size="11" fill="var(--r)" text-anchor="end">-3 SD</text>
                 </svg>
+                <div style="margin-top:.75rem;padding:.75rem .9rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;font-size:.84rem;color:var(--mu);line-height:1.5;">
+                    <strong style="color:var(--tx);">Cara membaca grafik:</strong>
+                    <span style="display:inline-block;margin-right:.6rem;">&bull; <b>Titik pink</b>: posisi anak Anda</span>
+                    <span style="display:inline-block;margin-right:.6rem;">&bull; <b>Garis abu-abu (Median)</b>: rata-rata seusianya</span>
+                    <span style="display:inline-block;margin-right:.6rem;">&bull; <b>Di antara garis kuning (-2 SD s.d. +2 SD)</b>: rentang normal</span>
+                    <span style="display:inline-block;">&bull; <b>Di bawah -2 SD / -3 SD</b>: perlu dipantau atau konsultasi ke Posyandu/puskesmas</span>
+                </div>
             </div>
         </div>
 
         @if($child)
-            <div class="card" style="margin-top:1.5rem;">
-                <h3>Pengingat</h3>
-                @if(!empty($reminders) && $reminders->isNotEmpty())
-                    <div style="display:grid;gap:.65rem;margin-top:.75rem;">
-                        @foreach($reminders as $rem)
-                            <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:.75rem .9rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;">
-                                <div>
-                                    <strong>{{ strtoupper(str_replace('_', ' ', $rem->jenis)) }}</strong>
-                                    <span class="tag">{{ $rem->jatuh_tempo->format('d/m/Y') }}</span>
-                                    <div style="font-size:.86rem;color:var(--mu);margin-top:.2rem;">{{ $rem->catatan }}</div>
-                                </div>
-                                <div style="display:flex;gap:.4rem;">
-                                    <form action="{{ route('reminders.selesai', $rem->id) }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="btn sm">Selesai</button>
-                                    </form>
-                                    <form action="{{ route('reminders.tunda', $rem->id) }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="btn o sm">Tunda 7 hari</button>
-                                    </form>
+            @if(($materiRekomendasi ?? collect())->isNotEmpty() || ($resepRekomendasi ?? collect())->isNotEmpty())
+                <div class="card" style="margin-top:1.5rem;">
+                    <h3>Untuk usia {{ floor($usiaBulan) }} bulan</h3>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-top:.75rem;">
+                        @if($materiRekomendasi->isNotEmpty())
+                            <div>
+                                <strong style="font-size:.9rem;display:block;margin-bottom:.4rem;">Materi Pilihan</strong>
+                                <div style="display:grid;gap:.5rem;">
+                                    @foreach($materiRekomendasi as $mr)
+                                        <a href="{{ route('materi.show', $mr->slug) }}" style="display:block;padding:.6rem .75rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;text-decoration:none;color:inherit;">
+                                            <span class="tag">{{ $mr->kategori }}</span>
+                                            <div style="font-weight:700;margin-top:.25rem;">{{ $mr->judul }}</div>
+                                        </a>
+                                    @endforeach
                                 </div>
                             </div>
-                        @endforeach
+                        @endif
+                        @if($resepRekomendasi->isNotEmpty())
+                            <div>
+                                <strong style="font-size:.9rem;display:block;margin-bottom:.4rem;">Resep Sesuai Usia</strong>
+                                <div style="display:grid;gap:.5rem;">
+                                    @foreach($resepRekomendasi as $rr)
+                                        <a href="{{ route('katalog-resep.show', $rr->id) }}" style="display:block;padding:.6rem .75rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;text-decoration:none;color:inherit;">
+                                            <span class="tag">{{ ucfirst($rr->tekstur ?? 'lumat') }}</span>
+                                            <div style="font-weight:700;margin-top:.25rem;">{{ $rr->nama }}</div>
+                                        </a>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
                     </div>
-                @else
-                    <p style="font-size:.88rem;color:var(--mu);margin:.5rem 0;">Belum ada pengingat aktif.</p>
-                @endif
-
-                <details style="margin-top:.85rem;">
-                    <summary style="cursor:pointer;font-weight:600;color:var(--d);font-size:.88rem;">+ Tambah Pengingat Imunisasi (Manual)</summary>
-                    <form action="{{ route('reminders.store') }}" method="POST" style="margin-top:.65rem;display:flex;gap:.5rem;flex-wrap:wrap;align-items:flex-end;">
-                        @csrf
-                        <input type="hidden" name="child_id" value="{{ $child->id }}">
-                        <div>
-                            <label for="rem_tgl">Tanggal</label>
-                            <input id="rem_tgl" type="date" name="jatuh_tempo" required style="margin:0;">
-                        </div>
-                        <div style="flex:1;min-width:180px;">
-                            <label for="rem_cat">Catatan</label>
-                            <input id="rem_cat" type="text" name="catatan" placeholder="Misal: Imunisasi campak" style="margin:0;">
-                        </div>
-                        <button type="submit" class="btn sm">Simpan</button>
-                    </form>
-                </details>
-            </div>
+                </div>
+            @endif
         @endif
     </div>
 </section>
@@ -308,51 +323,39 @@
         </div>
 
         @if($child)
-            <div class="card" style="margin-top:1.5rem;">
-                <h3>Pengingat</h3>
-                @if(!empty($reminders) && $reminders->isNotEmpty())
-                    <div style="display:grid;gap:.65rem;margin-top:.75rem;">
-                        @foreach($reminders as $rem)
-                            <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:.75rem .9rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;">
-                                <div>
-                                    <strong>{{ strtoupper(str_replace('_', ' ', $rem->jenis)) }}</strong>
-                                    <span class="tag">{{ $rem->jatuh_tempo->format('d/m/Y') }}</span>
-                                    <div style="font-size:.86rem;color:var(--mu);margin-top:.2rem;">{{ $rem->catatan }}</div>
-                                </div>
-                                <div style="display:flex;gap:.4rem;">
-                                    <form action="{{ route('reminders.selesai', $rem->id) }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="btn sm">Selesai</button>
-                                    </form>
-                                    <form action="{{ route('reminders.tunda', $rem->id) }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="btn o sm">Tunda 7 hari</button>
-                                    </form>
+            @if(($materiRekomendasi ?? collect())->isNotEmpty() || ($resepRekomendasi ?? collect())->isNotEmpty())
+                <div class="card" style="margin-top:1.5rem;">
+                    <h3>Untuk usia {{ floor($usiaBulan) }} bulan</h3>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-top:.75rem;">
+                        @if($materiRekomendasi->isNotEmpty())
+                            <div>
+                                <strong style="font-size:.9rem;display:block;margin-bottom:.4rem;">Materi Pilihan</strong>
+                                <div style="display:grid;gap:.5rem;">
+                                    @foreach($materiRekomendasi as $mr)
+                                        <a href="{{ route('materi.show', $mr->slug) }}" style="display:block;padding:.6rem .75rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;text-decoration:none;color:inherit;">
+                                            <span class="tag">{{ $mr->kategori }}</span>
+                                            <div style="font-weight:700;margin-top:.25rem;">{{ $mr->judul }}</div>
+                                        </a>
+                                    @endforeach
                                 </div>
                             </div>
-                        @endforeach
+                        @endif
+                        @if($resepRekomendasi->isNotEmpty())
+                            <div>
+                                <strong style="font-size:.9rem;display:block;margin-bottom:.4rem;">Resep Sesuai Usia</strong>
+                                <div style="display:grid;gap:.5rem;">
+                                    @foreach($resepRekomendasi as $rr)
+                                        <a href="{{ route('katalog-resep.show', $rr->id) }}" style="display:block;padding:.6rem .75rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;text-decoration:none;color:inherit;">
+                                            <span class="tag">{{ ucfirst($rr->tekstur ?? 'lumat') }}</span>
+                                            <div style="font-weight:700;margin-top:.25rem;">{{ $rr->nama }}</div>
+                                        </a>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
                     </div>
-                @else
-                    <p style="font-size:.88rem;color:var(--mu);margin:.5rem 0;">Belum ada pengingat aktif.</p>
-                @endif
-
-                <details style="margin-top:.85rem;">
-                    <summary style="cursor:pointer;font-weight:600;color:var(--d);font-size:.88rem;">+ Tambah Pengingat Imunisasi (Manual)</summary>
-                    <form action="{{ route('reminders.store') }}" method="POST" style="margin-top:.65rem;display:flex;gap:.5rem;flex-wrap:wrap;align-items:flex-end;">
-                        @csrf
-                        <input type="hidden" name="child_id" value="{{ $child->id }}">
-                        <div>
-                            <label for="rem_tgl">Tanggal</label>
-                            <input id="rem_tgl" type="date" name="jatuh_tempo" required style="margin:0;">
-                        </div>
-                        <div style="flex:1;min-width:180px;">
-                            <label for="rem_cat">Catatan</label>
-                            <input id="rem_cat" type="text" name="catatan" placeholder="Misal: Imunisasi campak" style="margin:0;">
-                        </div>
-                        <button type="submit" class="btn sm">Simpan</button>
-                    </form>
-                </details>
-            </div>
+                </div>
+            @endif
         @endif
     </div>
 </section>

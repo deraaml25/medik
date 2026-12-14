@@ -56,4 +56,14 @@ class Child extends Model
     {
         return $this->hasMany(Reminder::class)->orderBy('jatuh_tempo');
     }
+
+    public function resepFavorit(): HasMany
+    {
+        return $this->hasMany(ResepFavorit::class);
+    }
+
+    public function materiTersimpan(): HasMany
+    {
+        return $this->hasMany(MateriTersimpan::class);
+    }
 }

@@ -49,6 +49,11 @@ class RecipeController extends Controller
         );
 
         session(['anggaran_periode' => $periode]);
+        if ($periode === 'mingguan') {
+            session(['anggaran_nominal_mingguan' => (int) round((float) $request->nominal_harian)]);
+        } else {
+            session()->forget('anggaran_nominal_mingguan');
+        }
 
         return back()->with('success', 'Anggaran harian MP-ASI berhasil disimpan.');
     }
