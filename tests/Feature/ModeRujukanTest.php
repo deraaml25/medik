@@ -93,9 +93,9 @@ class ModeRujukanTest extends TestCase
         $res = $this->get('/resep');
         $res->assertStatus(200);
         $res->assertSee('Status gizi anak memerlukan pemeriksaan tenaga kesehatan. Segera ke puskesmas atau Posyandu; tanyakan layanan gizi/PMT.');
-        $res->assertSee('<details', false);
-        $res->assertSee('Menu pendukung sementara (bukan pengganti penanganan tenaga kesehatan)');
-        $res->assertSee('Belanja di Warung Hari Ini');
+        $res->assertDontSee('<details', false);
+        $res->assertDontSee('Menu pendukung sementara (bukan pengganti penanganan tenaga kesehatan)');
+        $res->assertDontSee('Belanja di Warung Hari Ini');
         $res->assertDontSee('membantu kejar tumbuh');
         $res->assertDontSee('menyembuhkan');
         $res->assertDontSee('memperbaiki status gizi');

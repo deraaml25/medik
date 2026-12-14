@@ -41,13 +41,7 @@
                 {{ $dataResep['pesan'] }} Konsultasikan ke dokter anak atau bidan/tenaga kesehatan terdekat untuk panduan tumbuh kembang.
             </div>
         @else
-            @if($isRujukan)
-                <details class="card" style="margin-top:1rem;">
-                    <summary style="cursor:pointer;font-weight:800;color:var(--d);padding:.25rem 0;">
-                        Menu pendukung sementara (bukan pengganti penanganan tenaga kesehatan)
-                    </summary>
-                    <div style="margin-top:1rem;">
-            @endif
+            @if(! $isRujukan)
 
             {{-- Ringkasan Aturan Makan & Anggaran --}}
             <div class="card">
@@ -843,9 +837,6 @@
             </script>
             @endif
 
-            @if($isRujukan)
-                    </div>
-                </details>
             @endif
 
             <p class="foot" style="padding:1rem 0">
