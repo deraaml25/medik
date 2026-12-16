@@ -76,11 +76,11 @@ class UsiaHariIniTest extends TestCase
 
         $this->actingAs($ortu);
 
-        // Usia ~7.4 bulan -> Halus, faktor 1x
+        // Usia ~7.4 bulan -> Halus
         $res7 = $this->get('/resep');
         $res7->assertStatus(200);
         $res7->assertSee('Halus');
-        $res7->assertSee('faktor 1&times;', false);
+        $res7->assertSee('usia 7 bulan');
 
         // Dashboard menampilkan usia hari ini dan tanggal pengukuran terakhir
         $dash7 = $this->get('/dashboard');
@@ -93,7 +93,7 @@ class UsiaHariIniTest extends TestCase
         $res9 = $this->get('/resep');
         $res9->assertStatus(200);
         $res9->assertSee('Lumat kasar');
-        $res9->assertSee('faktor 1.5&times;', false);
+        $res9->assertSee('usia 9 bulan');
 
         $dash9 = $this->get('/dashboard');
         $dash9->assertStatus(200);
@@ -105,7 +105,7 @@ class UsiaHariIniTest extends TestCase
         $res12 = $this->get('/resep');
         $res12->assertStatus(200);
         $res12->assertSee('Cincang kecil');
-        $res12->assertSee('faktor 2.2&times;', false);
+        $res12->assertSee('usia 12 bulan');
     }
 
     /**

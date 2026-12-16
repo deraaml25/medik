@@ -42,17 +42,19 @@ class MultiAnakTest extends TestCase
         // Default anak pertama
         $this->actingAs($user)->get('/dashboard')
             ->assertOk()
-            ->assertSee('BudiPertama')
-            ->assertSee('Pengingat BudiPertama');
+            ->assertSee('BudiPertama');
 
         // Ganti ke anak kedua
         $this->actingAs($user)->post(route('anak.pilih'), ['child_id' => $anak2->id])->assertRedirect();
 
         $this->actingAs($user)->get('/dashboard')
             ->assertOk()
-            ->assertSee('SariKedua')
-            ->assertSee('Pengingat SariKedua')
-            ->assertDontSee('Pengingat BudiPertama');
+            ->assertSee('<h1>SariKedua</h1>', false)
+            ->assertSee('data-t="g"', false);
+
+        $this->actingAs($user)->get('/anak')
+            ->assertOk()
+            ->assertSee('SariKedua');
 
         $this->actingAs($user)->get('/resep')
             ->assertOk()

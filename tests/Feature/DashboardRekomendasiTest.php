@@ -41,6 +41,9 @@ class DashboardRekomendasiTest extends TestCase
             'tipe' => [],
         ]);
 
+        // Pastikan tidak ada materi pra-seed yang mengganggu pengujian kondisi kosong
+        Materi::query()->delete();
+
         // Untuk < 6 bulan tanpa materi tervalidasi, blok rekomendasi tersembunyi
         $this->actingAs($user)->get('/dashboard')
             ->assertOk()
